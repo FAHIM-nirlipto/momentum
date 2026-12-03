@@ -1,0 +1,104 @@
+{
+  "code": "devops",
+  "title": "DevOps Engineering",
+  "summary": "Learn how teams ship software quickly and safely. The track covers Linux and scripting, Git workflows, continuous integration and delivery, containers, Kubernetes, infrastructure as code, monitoring and incident handling, and ends with a complete delivery pipeline from commit to production.",
+  "category": "CLOUD",
+  "prerequisites": "Basic programming in any language and comfort using a terminal.",
+  "estHours": 220,
+  "modules": [
+    {
+      "title": "Linux, Shell Scripting and Networking Basics",
+      "summary": "Get fluent with Linux administration and write shell scripts to automate routine work.",
+      "level": 1,
+      "checks": [
+        "Can you manage users, permissions, packages and services on a Linux machine?",
+        "Can you write a Bash script with arguments, loops, conditions and error handling?",
+        "Can you troubleshoot why a service is not reachable on a port?"
+      ],
+      "items": [
+        {"kind": "LESSON", "title": "Linux Journey", "detail": "Work through Linux Journey up to networking. Practise every command in a virtual machine. Done when you can manage services and read logs confidently.", "estMinutes": 600, "resourceName": "Linux Journey", "resourceUrl": "https://linuxjourney.com"},
+        {"kind": "EXERCISE", "title": "Automation scripts", "detail": "Write three scripts: a log rotation and cleanup script, a backup script with timestamps, and a health check that tests a URL and reports failures. Done when each handles errors and has usage help.", "estMinutes": 480},
+        {"kind": "PRACTICE", "title": "Bandit wargame", "detail": "Play the first levels of OverTheWire Bandit to sharpen command-line skills. Done when you finish at least ten levels.", "estMinutes": 360, "resourceName": "OverTheWire: Bandit", "resourceUrl": "https://overthewire.org/wargames/bandit/"}
+      ]
+    },
+    {
+      "title": "Git Workflows and Continuous Integration",
+      "summary": "Collaborate with Git and automate builds and tests on every change.",
+      "level": 2,
+      "checks": [
+        "Can you explain trunk-based development versus long-lived feature branches?",
+        "Can you write a CI workflow that builds, tests and caches dependencies?",
+        "Can you make a failing test block a merge?",
+        "Can you rebase a branch and resolve conflicts safely?"
+      ],
+      "items": [
+        {"kind": "LESSON", "title": "Pro Git: branching and workflows", "detail": "Read the Pro Git chapters on branching and distributed workflows. Done when you can explain and demonstrate merge versus rebase.", "estMinutes": 300, "resourceName": "Pro Git book", "resourceUrl": "https://git-scm.com/book/en/v2"},
+        {"kind": "LESSON", "title": "GitHub Actions", "detail": "Learn workflows, jobs, steps, triggers, secrets, caching and matrices from the official documentation. Done when you can write a workflow from scratch.", "estMinutes": 300, "resourceName": "GitHub Actions documentation", "resourceUrl": "https://docs.github.com/en/actions"},
+        {"kind": "PRACTICE", "title": "Branching and rebase drills", "detail": "In a scratch repository with a partner or two clones, create competing feature branches, rebase one onto main, resolve the conflicts and open pull requests. Done when the history is clean and you can explain each step.", "estMinutes": 180},
+        {"kind": "PROJECT", "title": "CI for a sample app", "detail": "Take a small app with tests and add a CI pipeline that lints, tests on two runtime versions and publishes a build artifact. Protect the main branch. Done when a pull request with a failing test cannot be merged.", "estMinutes": 480}
+      ]
+    },
+    {
+      "title": "Containers",
+      "summary": "Package applications with Docker, write efficient images and run multi-container setups.",
+      "level": 2,
+      "checks": [
+        "Can you write a multi-stage Dockerfile that produces a small image?",
+        "Can you explain image layers and how caching affects build time?",
+        "Can you run an app and its database together with Docker Compose?"
+      ],
+      "items": [
+        {"kind": "LESSON", "title": "Docker getting started", "detail": "Complete the Docker getting started guide. Done when you can build, tag, run and push an image.", "estMinutes": 300, "resourceName": "Docker Get Started", "resourceUrl": "https://docs.docker.com/get-started/"},
+        {"kind": "EXERCISE", "title": "Optimise an image", "detail": "Containerise your sample app, then use multi-stage builds, a smaller base image and a non-root user. Done when you record before and after image sizes.", "estMinutes": 240},
+        {"kind": "PRACTICE", "title": "Compose a local stack", "detail": "Write a Compose file for app, database and cache with health checks and named volumes. Done when the stack starts with one command and data survives restarts.", "estMinutes": 240}
+      ]
+    },
+    {
+      "title": "Kubernetes and Continuous Delivery",
+      "summary": "Run containers on Kubernetes and deliver changes automatically with safe rollout strategies.",
+      "level": 3,
+      "checks": [
+        "Can you deploy an app on Kubernetes with a deployment, service, config map and secret?",
+        "Can you perform a rolling update and a rollback?",
+        "Can you explain blue-green and canary releases and when to use each?",
+        "Can you set resource requests, limits and health probes?"
+      ],
+      "items": [
+        {"kind": "LESSON", "title": "Kubernetes tutorials", "detail": "Complete the Kubernetes basics and configuration tutorials using a local cluster. Done when you can explain each object type you used.", "estMinutes": 480, "resourceName": "Kubernetes Tutorials", "resourceUrl": "https://kubernetes.io/docs/tutorials/"},
+        {"kind": "EXERCISE", "title": "Deploy your app to a local cluster", "detail": "Write manifests for your app with probes, limits and configuration. Break it on purpose with a bad image and roll back. Done when you can recover in under five minutes.", "estMinutes": 480},
+        {"kind": "PROJECT", "title": "Continuous delivery pipeline", "detail": "Extend your CI so that merging to main builds an image, pushes it to a registry and deploys to your cluster automatically. Done when a merged change is live without manual steps.", "estMinutes": 600}
+      ]
+    },
+    {
+      "title": "Infrastructure as Code and Configuration",
+      "summary": "Provision infrastructure with Terraform and keep environments consistent and reviewable.",
+      "level": 3,
+      "checks": [
+        "Can you write Terraform with variables, outputs and modules?",
+        "Can you review a Terraform plan and spot a risky change?",
+        "Can you run infrastructure changes through the same pull request process as code?"
+      ],
+      "items": [
+        {"kind": "LESSON", "title": "Terraform tutorials", "detail": "Complete the HashiCorp Terraform getting started tutorials. Done when you can create and destroy resources from code with remote state.", "estMinutes": 480, "resourceName": "Terraform Tutorials (HashiCorp)", "resourceUrl": "https://developer.hashicorp.com/terraform/tutorials"},
+        {"kind": "EXERCISE", "title": "Plan in pull requests", "detail": "Add a CI job that runs terraform fmt, validate and plan on every pull request and posts the plan output. Done when reviewers can see the plan before merging.", "estMinutes": 300},
+        {"kind": "PRACTICE", "title": "Rebuild an environment from scratch", "detail": "Destroy a test environment completely and rebuild it using only your Terraform code and README. Note every manual step you needed and automate or document it. Done when a rebuild needs no undocumented steps.", "estMinutes": 240}
+      ]
+    },
+    {
+      "title": "Observability, Incidents and Capstone",
+      "summary": "Monitor services, respond to incidents calmly and run blameless reviews, then build a full delivery platform.",
+      "level": 4,
+      "checks": [
+        "Can you define service level indicators and objectives for an app?",
+        "Can you set up metrics, logs and alerts that point to the cause of a problem?",
+        "Can you lead a blameless post-incident review and write action items?",
+        "Can you show a change travelling from commit to production with evidence at each step?"
+      ],
+      "items": [
+        {"kind": "LESSON", "title": "Monitoring and SLOs", "detail": "Learn the four golden signals, SLIs, SLOs and error budgets. Set up metrics and dashboards for your app. Done when you have written SLOs and a dashboard that shows them.", "estMinutes": 360},
+        {"kind": "PRACTICE", "title": "Game day", "detail": "Simulate three failures (crashed pod, slow database, bad deploy). Respond using only your dashboards and runbooks, then write a short blameless review for each. Done when each review has a timeline and action items.", "estMinutes": 360},
+        {"kind": "PROJECT", "title": "Capstone: commit-to-production platform", "detail": "Build a complete delivery setup for an app with a database. Acceptance criteria: infrastructure in Terraform; CI that lints, tests and scans images; automated deployment to Kubernetes with rolling updates and one-command rollback; secrets not stored in the repository; health probes and resource limits; dashboards, two SLOs and alerts; a runbook for the top three failure modes; README with a diagram. Record evidence: log the repo link and a recording of a change going from pull request to production, plus one rollback, in Momentum.", "estMinutes": 2400}
+      ]
+    }
+  ]
+}

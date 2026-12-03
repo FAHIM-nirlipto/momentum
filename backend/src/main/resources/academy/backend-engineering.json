@@ -1,0 +1,89 @@
+{
+  "code": "backend-engineering",
+  "title": "Backend Engineering and System Design",
+  "summary": "Go beyond writing endpoints and learn how real backend systems are designed, scaled and kept running. The track covers networking and HTTP, data modelling, caching, messaging, reliability, observability and system design, and ends with a multi-service project you can defend in a design review.",
+  "category": "PROGRAMMING",
+  "prerequisites": "Comfortable programming in at least one backend language and able to build a simple CRUD API with a database.",
+  "estHours": 240,
+  "modules": [
+    {
+      "title": "Networking, HTTP and API Design",
+      "summary": "Understand TCP/IP, DNS, TLS and HTTP in depth, and design clean, versioned APIs.",
+      "level": 2,
+      "checks": [
+        "Can you explain what happens at the DNS, TCP, TLS and HTTP layers when a client calls your API?",
+        "Can you design a REST API with pagination, filtering, versioning and consistent errors?",
+        "Can you explain idempotency and why it matters for retries?"
+      ],
+      "items": [
+        {"kind": "LESSON", "title": "How the network carries your request", "detail": "Study DNS resolution, TCP handshakes, TLS and HTTP/1.1 versus HTTP/2. Use command-line tools such as curl -v and dig to observe each step. Done when you can draw the full request path from memory.", "estMinutes": 300},
+        {"kind": "READING", "title": "API design guidelines", "detail": "Read at least one public API design guide from a large company and compare its rules for naming, pagination and errors. Done when you have written your own one-page API style guide.", "estMinutes": 180},
+        {"kind": "EXERCISE", "title": "Design an API on paper", "detail": "Design the API for a library or ticketing system: resources, endpoints, request and response shapes, status codes, pagination and error format. Done when a peer can implement a client from your document alone.", "estMinutes": 240}
+      ]
+    },
+    {
+      "title": "Data Modelling and Databases in Depth",
+      "summary": "Model data well, use indexes and transactions correctly, and know when a relational or non-relational store fits.",
+      "level": 3,
+      "checks": [
+        "Can you read a query plan and add an index that makes a slow query fast?",
+        "Can you explain isolation levels and give an example of a race condition each prevents?",
+        "Can you justify choosing a relational database or a document store for a given feature?",
+        "Can you write a safe schema migration for a table that is in use?"
+      ],
+      "items": [
+        {"kind": "LESSON", "title": "Indexes, query plans and transactions", "detail": "Use the PostgreSQL documentation to study indexes, EXPLAIN ANALYZE, and transaction isolation. Done when you can explain why a given query uses or skips an index.", "estMinutes": 360, "resourceName": "PostgreSQL Tutorial", "resourceUrl": "https://www.postgresql.org/docs/current/tutorial.html"},
+        {"kind": "EXERCISE", "title": "Slow query clinic", "detail": "Load a table with at least one million generated rows. Write five slow queries, measure them, then improve each with indexes or rewrites. Done when you record before and after timings.", "estMinutes": 360},
+        {"kind": "PROJECT", "title": "Booking service with concurrency control", "detail": "Build a seat or room booking API that prevents double booking under concurrent requests using transactions or locking. Done when a load test with parallel requests never produces a double booking.", "estMinutes": 720}
+      ]
+    },
+    {
+      "title": "Caching, Queues and Asynchronous Work",
+      "summary": "Speed up systems with caching and decouple them with message queues and background jobs.",
+      "level": 3,
+      "checks": [
+        "Can you explain cache-aside, write-through and cache invalidation trade-offs?",
+        "Can you move slow work into a background job with retries and a dead-letter queue?",
+        "Can you explain at-least-once delivery and how to make consumers idempotent?"
+      ],
+      "items": [
+        {"kind": "LESSON", "title": "Caching patterns", "detail": "Learn cache-aside, TTLs, eviction and invalidation. Add a Redis or in-memory cache to a read-heavy endpoint. Done when you measure the latency improvement and handle stale data correctly.", "estMinutes": 300},
+        {"kind": "LESSON", "title": "Message queues and background jobs", "detail": "Learn producers, consumers, acknowledgements, retries and dead-letter queues with a broker such as RabbitMQ or Kafka. Done when you can explain the delivery guarantees of your chosen broker.", "estMinutes": 360},
+        {"kind": "EXERCISE", "title": "Async email or report pipeline", "detail": "Make an API endpoint enqueue a job instead of doing slow work inline, and build a worker that processes it with retries. Done when killing the worker mid-job does not lose or duplicate work.", "estMinutes": 480}
+      ]
+    },
+    {
+      "title": "Reliability, Security and Observability",
+      "summary": "Make services robust with timeouts, retries and rate limits, secure them properly, and see what they are doing with logs, metrics and traces.",
+      "level": 4,
+      "checks": [
+        "Can you add timeouts, retries with backoff and circuit breaking to outbound calls?",
+        "Can you implement token-based auth and explain how you protect secrets?",
+        "Can you set up structured logs, metrics and a dashboard for a service?",
+        "Can you find the cause of a latency spike using your telemetry?"
+      ],
+      "items": [
+        {"kind": "LESSON", "title": "Resilience patterns", "detail": "Study timeouts, retries with exponential backoff and jitter, circuit breakers, bulkheads and rate limiting. Done when you can explain which failure each pattern addresses.", "estMinutes": 240},
+        {"kind": "READING", "title": "OWASP Top 10 and API security", "detail": "Read the OWASP Top 10 and map each risk to a concrete control in your services. Done when your checklist covers all ten.", "estMinutes": 180, "resourceName": "OWASP Top 10", "resourceUrl": "https://owasp.org/www-project-top-ten/"},
+        {"kind": "EXERCISE", "title": "Instrument a service", "detail": "Add structured logging with request ids, metrics for latency and error rate, and a dashboard. Introduce an artificial slowdown and find it using only your telemetry. Done when you can show the dashboard during the incident.", "estMinutes": 480},
+        {"kind": "PROJECT", "title": "Harden your booking service", "detail": "Add authentication, rate limiting, timeouts, health checks and observability to the booking service. Done when a short write-up shows how it behaves when the database is slow or down.", "estMinutes": 600}
+      ]
+    },
+    {
+      "title": "System Design",
+      "summary": "Design systems that scale: load balancing, replication, sharding, consistency trade-offs and capacity estimates.",
+      "level": 4,
+      "checks": [
+        "Can you estimate requests per second, storage and bandwidth for a described product?",
+        "Can you explain the CAP trade-off with a real example?",
+        "Can you draw and defend an architecture for a URL shortener or chat app in 45 minutes?",
+        "Can you identify the single points of failure in a design and remove them?"
+      ],
+      "items": [
+        {"kind": "LESSON", "title": "Scaling building blocks", "detail": "Study load balancers, stateless services, read replicas, sharding, CDNs and consistency models. Use roadmap.sh to check which topics you have covered. Done when you can explain each block in two minutes.", "estMinutes": 480, "resourceName": "roadmap.sh", "resourceUrl": "https://roadmap.sh"},
+        {"kind": "PRACTICE", "title": "Weekly design drills", "detail": "Do six timed 45-minute design exercises (URL shortener, news feed, chat, file storage, rate limiter, notification service). Write requirements, estimates, a diagram and trade-offs for each. Done when you have six written designs.", "estMinutes": 540},
+        {"kind": "PROJECT", "title": "Capstone: multi-service system", "detail": "Build a small system of at least two services (for example orders and notifications) that communicate through a queue. Acceptance criteria: documented API contracts; a relational database with migrations; one cached read path with measured improvement; background processing with retries and idempotent consumers; authentication; logs, metrics and a dashboard; load test results; a design document with diagram, capacity estimates and known limitations; runs with one Docker Compose command. Record evidence: log the repo link, the design document and a demo recording in Momentum.", "estMinutes": 3000}
+      ]
+    }
+  ]
+}

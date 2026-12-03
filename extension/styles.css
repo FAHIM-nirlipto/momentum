@@ -1,0 +1,28 @@
+:root {
+  --bg: #f7f4ee; --surface: #fffdf9; --border: #e2dbcd; --fg: #16221f; --muted: #5d6762; --accent: #1d3b34; --spark: #e39b2d; --warn: #b5452f;
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--fg); background: var(--bg);
+}
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #0e1513; --surface: #141e1b; --border: #283833; --fg: #ebe7de; --muted: #9aa6a0; --accent: #8fcbb4; --warn: #ef8a76; }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--fg); }
+h1 { font-size: 1.5rem; margin: 0.75rem 0 0.25rem; }
+h2 { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); margin: 0 0 0.5rem; }
+button { cursor: pointer; border-radius: 999px; border: 1px solid var(--border); background: var(--surface); color: var(--fg); padding: 0.55rem 1rem; font: inherit; font-weight: 600; }
+button.primary, .popup #save { background: var(--accent); color: var(--bg); border-color: var(--accent); }
+input, select { width: 100%; margin-top: 0.25rem; padding: 0.5rem 0.65rem; border-radius: 10px; border: 1px solid var(--border); background: var(--surface); color: var(--fg); font: inherit; }
+label { display: block; font-size: 0.85rem; font-weight: 500; margin-bottom: 0.6rem; }
+.hint { color: var(--muted); font-size: 0.8rem; }
+.warn { color: var(--warn); }
+.popup { width: 340px; padding: 12px; }
+.popup header { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 12px; margin-bottom: 10px; }
+.card.small p { font-size: 0.8rem; color: var(--muted); margin: 0; }
+.card ul { margin: 0; padding-left: 1.1rem; }
+.blocked main { max-width: 520px; margin: 10vh auto; padding: 0 16px; text-align: center; }
+.blocked .site { font-weight: 600; color: var(--spark); }
+.blocked .intention { color: var(--muted); }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-bottom: 1rem; }
+.actions { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin: 1.25rem 0; }
+.blocked form { text-align: left; background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 16px; }

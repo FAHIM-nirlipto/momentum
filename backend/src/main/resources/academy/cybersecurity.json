@@ -1,0 +1,104 @@
+{
+  "code": "cybersecurity",
+  "title": "Cybersecurity Fundamentals",
+  "summary": "Build a solid, hands-on foundation in defending systems. You learn Linux and networking, core security concepts, web application security, defensive monitoring and incident response, practising only in legal labs and your own environments, and finish with a documented security assessment.",
+  "category": "SECURITY",
+  "prerequisites": "Comfortable using a computer and installing software. Basic programming or scripting is helpful. Practise only on systems you own or are explicitly allowed to test.",
+  "estHours": 260,
+  "modules": [
+    {
+      "title": "Linux and Command-Line Foundations",
+      "summary": "Get comfortable on the Linux command line: files, permissions, processes, users and basic scripting.",
+      "level": 1,
+      "checks": [
+        "Can you navigate the filesystem and read, search and edit files from the terminal?",
+        "Can you explain and change file permissions and ownership?",
+        "Can you find running processes and listening ports?",
+        "Can you write a short shell script that automates a repetitive task?"
+      ],
+      "items": [
+        {"kind": "LESSON", "title": "Linux Journey", "detail": "Work through the Linux Journey grasshopper and journeyman sections in a virtual machine. Done when you can do every command in the text without notes.", "estMinutes": 600, "resourceName": "Linux Journey", "resourceUrl": "https://linuxjourney.com"},
+        {"kind": "PRACTICE", "title": "OverTheWire Bandit", "detail": "Play the OverTheWire Bandit wargame. Keep notes of the command and idea behind each level. Done when you complete at least the first 15 levels.", "estMinutes": 600, "resourceName": "OverTheWire: Bandit", "resourceUrl": "https://overthewire.org/wargames/bandit/"},
+        {"kind": "EXERCISE", "title": "Build a home lab", "detail": "Set up a virtual machine lab with at least two Linux machines on an isolated network. Done when they can reach each other but not your home network services.", "estMinutes": 240}
+      ]
+    },
+    {
+      "title": "Networking for Security",
+      "summary": "Understand TCP/IP, common protocols, ports and how to observe traffic.",
+      "level": 2,
+      "checks": [
+        "Can you explain the TCP three-way handshake and the role of common ports?",
+        "Can you capture traffic and identify DNS, HTTP and TLS sessions in it?",
+        "Can you explain what a firewall rule does and write one for a simple policy?"
+      ],
+      "items": [
+        {"kind": "LESSON", "title": "Networking fundamentals", "detail": "Study the OSI and TCP/IP models, IP addressing, subnets, DNS, DHCP, HTTP and TLS. Done when you can explain how a web request crosses the network.", "estMinutes": 480},
+        {"kind": "EXERCISE", "title": "Packet capture analysis", "detail": "Capture traffic in your lab with a packet analyser while browsing and resolving names. Identify each protocol and explain what is visible in cleartext. Done when you write a one-page summary.", "estMinutes": 300},
+        {"kind": "PROJECT", "title": "Lab network with firewall", "detail": "Configure a host firewall in your lab that allows only SSH and HTTP to one machine. Scan it from another lab machine to verify. Done when results match your intended policy and are documented.", "estMinutes": 360}
+      ]
+    },
+    {
+      "title": "Core Security Concepts",
+      "summary": "Learn the CIA triad, authentication, cryptography basics, threat modelling and common attack types.",
+      "level": 2,
+      "checks": [
+        "Can you explain confidentiality, integrity and availability with examples?",
+        "Can you explain the difference between hashing, encryption and encoding?",
+        "Can you create a simple threat model for a small web app?",
+        "Can you explain how phishing, malware and credential stuffing work and how to defend against them?"
+      ],
+      "items": [
+        {"kind": "LESSON", "title": "Security fundamentals rooms", "detail": "Complete beginner, free introductory rooms on TryHackMe covering security principles, cryptography basics and common attacks. Done when you can explain each concept in your own words.", "estMinutes": 600, "resourceName": "TryHackMe", "resourceUrl": "https://tryhackme.com"},
+        {"kind": "EXERCISE", "title": "Hashing and encryption hands-on", "detail": "Use command-line tools to hash files, verify checksums, generate keys and encrypt/decrypt a file. Done when you can explain why passwords should be hashed with a slow, salted algorithm.", "estMinutes": 180},
+        {"kind": "PRACTICE", "title": "Threat model a familiar app", "detail": "Draw a data flow diagram of an app you use and list threats using a simple framework such as STRIDE. Done when each threat has at least one mitigation.", "estMinutes": 180}
+      ]
+    },
+    {
+      "title": "Web Application Security",
+      "summary": "Understand and test for the most common web vulnerabilities in legal training labs, and learn how developers fix them.",
+      "level": 3,
+      "checks": [
+        "Can you explain each OWASP Top 10 category with an example?",
+        "Can you find and exploit SQL injection and XSS in a training lab and explain the fix?",
+        "Can you use an intercepting proxy to inspect and modify requests?"
+      ],
+      "items": [
+        {"kind": "READING", "title": "OWASP Top 10", "detail": "Read the current OWASP Top 10 and summarise each risk with an example and a prevention technique. Done when your notes cover all ten.", "estMinutes": 180, "resourceName": "OWASP Top 10", "resourceUrl": "https://owasp.org/www-project-top-ten/"},
+        {"kind": "PRACTICE", "title": "Web Security Academy labs", "detail": "Complete the apprentice-level labs on SQL injection, XSS, authentication, access control and CSRF. Done when you have solved at least 20 labs and written the root cause of each.", "estMinutes": 1200, "resourceName": "PortSwigger Web Security Academy", "resourceUrl": "https://portswigger.net/web-security"},
+        {"kind": "PROJECT", "title": "Fix a vulnerable app", "detail": "Run an intentionally vulnerable training application locally, find at least five vulnerabilities, then patch the code and show the exploit no longer works. Done when each finding has evidence before and after.", "estMinutes": 720}
+      ]
+    },
+    {
+      "title": "Defensive Security and Incident Response",
+      "summary": "Monitor systems, read logs, detect suspicious activity and respond to incidents methodically.",
+      "level": 3,
+      "checks": [
+        "Can you find signs of a brute-force login attempt in system logs?",
+        "Can you write a simple detection rule for a suspicious event?",
+        "Can you walk through the phases of incident response for a sample scenario?",
+        "Can you harden a Linux server using a checklist and verify each step?"
+      ],
+      "items": [
+        {"kind": "LESSON", "title": "Logging, SIEM and detection basics", "detail": "Learn where Linux and web server logs live, how log aggregation works and how detection rules are written. Done when you can centralise logs from two lab machines.", "estMinutes": 480},
+        {"kind": "EXERCISE", "title": "Detect a simulated attack", "detail": "In your lab, simulate failed SSH logins and a web directory scan, then find both in the logs and write a detection for each. Done when your detections trigger on a repeat run.", "estMinutes": 360},
+        {"kind": "PRACTICE", "title": "Server hardening", "detail": "Harden a lab Linux server: updates, SSH key-only login, firewall, minimal services, automatic security updates and log monitoring. Done when you document each change and verify it.", "estMinutes": 300},
+        {"kind": "PROJECT", "title": "Incident response tabletop", "detail": "Write an incident response plan for a small organisation and run a tabletop exercise for one scenario (for example ransomware or a leaked password). Done when you have a timeline, decisions and lessons learned written up.", "estMinutes": 360}
+      ]
+    },
+    {
+      "title": "Capstone: Security Assessment",
+      "summary": "Plan and perform a scoped security assessment of a lab environment and write a professional report.",
+      "level": 4,
+      "checks": [
+        "Can you define scope and rules of engagement before testing?",
+        "Can you rate findings by risk and write clear, actionable remediation advice?",
+        "Can you explain technical findings to a non-technical manager?"
+      ],
+      "items": [
+        {"kind": "LESSON", "title": "Ethics, law and rules of engagement", "detail": "Learn why written permission and clear scope are required, and how responsible disclosure works. Done when you have written a rules-of-engagement document for your lab.", "estMinutes": 120},
+        {"kind": "PRACTICE", "title": "Guided practice rooms", "detail": "Complete several beginner and intermediate guided rooms on a legal practice platform, writing a short report for each. Done when you have at least five reports.", "estMinutes": 900, "resourceName": "TryHackMe", "resourceUrl": "https://tryhackme.com"},
+        {"kind": "PROJECT", "title": "Capstone: assess and harden a lab environment", "detail": "Build a lab with at least one web app and one server you own. Acceptance criteria: written scope and rules of engagement; network and service discovery; at least five findings with evidence, risk rating and remediation; fixes applied and re-tested; detection rules for at least two of the attacks; a professional report with executive summary and technical appendix. Record evidence: log the report and a short walkthrough recording in Momentum. Test only systems you own.", "estMinutes": 2400}
+      ]
+    }
+  ]
+}

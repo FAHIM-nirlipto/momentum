@@ -1,0 +1,105 @@
+{
+  "code": "full-stack-web",
+  "title": "Full-Stack Web Development",
+  "summary": "Build complete web applications from the browser to the database. You learn HTML, CSS and JavaScript, a modern frontend framework, a backend with a REST API, a relational database, authentication and deployment, and finish by shipping a working app that real people can use.",
+  "category": "PROGRAMMING",
+  "prerequisites": "Basic computer skills. Prior programming helps but is not required.",
+  "estHours": 300,
+  "modules": [
+    {
+      "title": "Web Foundations: HTML, CSS and How the Web Works",
+      "summary": "Understand browsers, servers and HTTP, and build accessible, responsive static pages with semantic HTML and modern CSS.",
+      "level": 1,
+      "checks": [
+        "Can you explain what happens when you type a URL into a browser and press Enter?",
+        "Can you build a page with semantic HTML elements and a working form?",
+        "Can you create a responsive layout with Flexbox or Grid that works on a phone?"
+      ],
+      "items": [
+        {"kind": "LESSON", "title": "MDN Learn: HTML and CSS core modules", "detail": "Work through the MDN beginner modules on HTML structure and CSS styling and layout. Type the examples yourself. Done when you can explain the box model and build a two-column layout.", "estMinutes": 600, "resourceName": "MDN Learn web development", "resourceUrl": "https://developer.mozilla.org/en-US/docs/Learn"},
+        {"kind": "EXERCISE", "title": "Rebuild three real page layouts", "detail": "Pick three simple pages you like (a blog post, a pricing page, a profile card) and rebuild their layout from scratch with HTML and CSS. Done when each works at phone and desktop widths.", "estMinutes": 480},
+        {"kind": "PROJECT", "title": "Personal portfolio site", "detail": "Build a responsive multi-section portfolio with an about section, a projects list and a contact form. Done when it passes an accessibility check with no major issues and looks right on a phone.", "estMinutes": 600}
+      ]
+    },
+    {
+      "title": "JavaScript and the DOM",
+      "summary": "Learn modern JavaScript, manipulate the DOM, handle events and fetch data asynchronously.",
+      "level": 2,
+      "checks": [
+        "Can you explain let, const, scope and closures with examples?",
+        "Can you use fetch with async/await and handle errors?",
+        "Can you build an interactive page that updates the DOM in response to user events?",
+        "Can you use array methods like map, filter and reduce fluently?"
+      ],
+      "items": [
+        {"kind": "LESSON", "title": "JavaScript fundamentals", "detail": "Study the MDN JavaScript first steps and building blocks modules, plus the freeCodeCamp JavaScript curriculum for extra practice. Done when you can write functions, loops and objects without reference.", "estMinutes": 720, "resourceName": "MDN Learn web development", "resourceUrl": "https://developer.mozilla.org/en-US/docs/Learn"},
+        {"kind": "EXERCISE", "title": "DOM and events drills", "detail": "Build five small widgets with plain JavaScript: tabs, modal, accordion, live character counter, sortable table. Done when each works with keyboard as well as mouse.", "estMinutes": 480},
+        {"kind": "PROJECT", "title": "To-do app with local storage", "detail": "Build a to-do app with add, edit, complete, delete and filter, saved in localStorage. Done when data survives a reload and the code has no global variables leaking state.", "estMinutes": 480},
+        {"kind": "PRACTICE", "title": "Async data page", "detail": "Build a page that fetches data from a free public API, shows a loading state, an error state and the results. Done when turning off the network shows a friendly error.", "estMinutes": 240}
+      ]
+    },
+    {
+      "title": "Frontend Framework: React and TypeScript",
+      "summary": "Build component-based interfaces with React, manage state, and add type safety with TypeScript.",
+      "level": 3,
+      "checks": [
+        "Can you break a UI design into components and decide where state should live?",
+        "Can you explain props, state and effects and when to use each?",
+        "Can you type component props and API responses with TypeScript?"
+      ],
+      "items": [
+        {"kind": "LESSON", "title": "React official tutorial", "detail": "Complete the Learn section of react.dev, including the tic-tac-toe tutorial and the thinking-in-React guide. Done when you can rebuild the tutorial without looking.", "estMinutes": 600, "resourceName": "React: Learn", "resourceUrl": "https://react.dev/learn"},
+        {"kind": "LESSON", "title": "TypeScript basics", "detail": "Read the TypeScript handbook basics: types, interfaces, unions, generics. Convert your to-do app to TypeScript. Done when it compiles in strict mode.", "estMinutes": 360, "resourceName": "TypeScript Documentation", "resourceUrl": "https://www.typescriptlang.org/docs/"},
+        {"kind": "EXERCISE", "title": "Rebuild the to-do app in React", "detail": "Rewrite the to-do app as a React + TypeScript app with components, controlled forms and derived state. Done when it matches the old features and has no console warnings.", "estMinutes": 480}
+      ]
+    },
+    {
+      "title": "Backend APIs and Databases",
+      "summary": "Build a REST API on a server framework of your choice and store data in a relational database.",
+      "level": 3,
+      "checks": [
+        "Can you design REST endpoints with correct methods and status codes?",
+        "Can you design a relational schema and write joins and aggregates in SQL?",
+        "Can you validate request input on the server and return useful errors?",
+        "Can you explain why server-side validation is needed even with client-side checks?"
+      ],
+      "items": [
+        {"kind": "LESSON", "title": "SQL with PostgreSQL", "detail": "Work through the PostgreSQL tutorial: tables, queries, joins, aggregates, transactions. Done when you can model users, posts and comments and query them.", "estMinutes": 480, "resourceName": "PostgreSQL Tutorial", "resourceUrl": "https://www.postgresql.org/docs/current/tutorial.html"},
+        {"kind": "LESSON", "title": "Build a REST API", "detail": "Pick one backend stack (for example Node with Express, Python with Django or FastAPI, or Java with Spring Boot) and learn routing, request parsing, database access and error handling. Done when you have a CRUD API for one resource.", "estMinutes": 600},
+        {"kind": "EXERCISE", "title": "API tests and documentation", "detail": "Write automated tests for every endpoint and a README table listing method, path, body and responses. Done when tests pass in one command.", "estMinutes": 360},
+        {"kind": "PROJECT", "title": "Connect frontend to backend", "detail": "Make your React to-do app use your API instead of localStorage, including loading and error states. Done when two browsers see the same data after a refresh.", "estMinutes": 480}
+      ]
+    },
+    {
+      "title": "Authentication, Security and Version Control",
+      "summary": "Add user accounts safely, defend against common web vulnerabilities and collaborate with Git.",
+      "level": 4,
+      "checks": [
+        "Can you implement registration and login with hashed passwords?",
+        "Can you explain XSS, CSRF and SQL injection and how your app prevents each?",
+        "Can you work on a feature branch and open a pull request with a clear description?"
+      ],
+      "items": [
+        {"kind": "LESSON", "title": "Git and GitHub workflow", "detail": "Read the Pro Git chapters on basics and branching. Use feature branches and pull requests for every change from now on. Done when your project history shows small, well-described commits.", "estMinutes": 240, "resourceName": "Pro Git book", "resourceUrl": "https://git-scm.com/book/en/v2"},
+        {"kind": "LESSON", "title": "Web security fundamentals", "detail": "Read the OWASP Top 10 and do the free PortSwigger labs on SQL injection and cross-site scripting. Done when you can exploit and then fix each issue in a lab.", "estMinutes": 480, "resourceName": "PortSwigger Web Security Academy", "resourceUrl": "https://portswigger.net/web-security"},
+        {"kind": "EXERCISE", "title": "Add authentication to your app", "detail": "Add register, login, logout and per-user data. Store passwords hashed, protect routes on the server, and handle expired sessions in the frontend. Done when one user cannot see or change another user's data.", "estMinutes": 600}
+      ]
+    },
+    {
+      "title": "Deployment and Capstone",
+      "summary": "Containerise and deploy your app, set up continuous integration, and ship a complete full-stack product.",
+      "level": 4,
+      "checks": [
+        "Can you deploy a frontend, a backend and a database to a hosting provider?",
+        "Can you set up a CI pipeline that runs tests on every push?",
+        "Can you keep secrets out of your repository and configure them per environment?",
+        "Can you diagnose a production bug using logs?"
+      ],
+      "items": [
+        {"kind": "LESSON", "title": "Docker for web apps", "detail": "Follow the Docker getting started guide, then write Dockerfiles for your API and a Compose file with the database. Done when one command starts the whole stack locally.", "estMinutes": 360, "resourceName": "Docker Get Started", "resourceUrl": "https://docs.docker.com/get-started/"},
+        {"kind": "PRACTICE", "title": "CI with GitHub Actions", "detail": "Create a workflow that installs dependencies, lints and runs tests for frontend and backend on each push. Done when a failing test blocks a pull request.", "estMinutes": 240, "resourceName": "GitHub Actions documentation", "resourceUrl": "https://docs.github.com/en/actions"},
+        {"kind": "PROJECT", "title": "Capstone: ship a full-stack product", "detail": "Design and build an original app (for example a habit tracker, a recipe sharing site or a booking tool). Acceptance criteria: responsive React frontend; REST API with validation; relational database with migrations; user accounts with hashed passwords and per-user data; automated tests for backend and key frontend flows; CI pipeline; deployed at a public URL; README with screenshots, setup steps and architecture notes. Record evidence: log the repo link, the live URL and a short demo video in Momentum.", "estMinutes": 3000}
+      ]
+    }
+  ]
+}

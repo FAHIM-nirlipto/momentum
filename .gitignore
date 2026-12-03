@@ -1,0 +1,13 @@
+.env
+.local/
+.tools/
+backups/
+backend/target/
+backend/*.log
+frontend/node_modules/
+frontend/dist/
+frontend/vite.log
+extension/*.zip
+e2e/screenshots/
+*.part
+*.log

@@ -1,0 +1,104 @@
+{
+  "code": "communication",
+  "title": "Professional Communication and Public Speaking",
+  "summary": "Become a clearer, calmer and more persuasive communicator at work. You practise active listening, structured speaking, meetings, difficult conversations, presentations and persuasion, using recorded practice and feedback so you can see your own progress, and finish by delivering a talk to a real audience.",
+  "category": "PROFESSIONAL",
+  "prerequisites": "None. A phone or computer that can record audio and video.",
+  "estHours": 70,
+  "modules": [
+    {
+      "title": "Listening and Self-Awareness",
+      "summary": "Build the foundation of good communication: listening to understand, noticing your own habits and asking good questions.",
+      "level": 1,
+      "checks": [
+        "Can you summarise what someone said back to them accurately before responding?",
+        "Can you name your three most common speaking habits (filler words, pace, volume) from a recording?",
+        "Can you ask open questions that help a person explain their view?"
+      ],
+      "items": [
+        {"kind": "LESSON", "title": "Active listening techniques", "detail": "Learn paraphrasing, clarifying questions, summarising and noticing non-verbal cues. Write a one-page cheat sheet in your own words. Done when you can explain each technique with an example.", "estMinutes": 90},
+        {"kind": "PRACTICE", "title": "Baseline recording", "detail": "Record yourself speaking for three minutes about your work or a hobby, without preparation. Watch it and count filler words, note pace and eye contact. Done when you have written your baseline numbers to compare later.", "estMinutes": 45},
+        {"kind": "PRACTICE", "title": "Listening week", "detail": "For one week, in at least one conversation a day, summarise what the other person said before giving your view. Log one sentence about what changed. Done when you have seven log entries.", "estMinutes": 140}
+      ]
+    },
+    {
+      "title": "Structured, Concise Speaking",
+      "summary": "Organise your thoughts quickly using simple structures so people understand you the first time.",
+      "level": 2,
+      "checks": [
+        "Can you answer a question with the main point first and then two supporting reasons?",
+        "Can you give a 60-second status update that covers progress, problems and next steps?",
+        "Can you explain a technical idea to a non-expert without jargon?",
+        "Can you reduce filler words compared with your baseline recording?"
+      ],
+      "items": [
+        {"kind": "LESSON", "title": "Simple speaking structures", "detail": "Learn point-reason-example-point, past-present-future and problem-solution-benefit. Done when you can use each structure on a random topic within ten seconds of preparation.", "estMinutes": 90},
+        {"kind": "PRACTICE", "title": "Daily one-minute talks", "detail": "For ten days, pick a random topic and record a one-minute answer using one of the structures. Done when you have ten recordings and your filler word count is lower than your baseline.", "estMinutes": 150},
+        {"kind": "EXERCISE", "title": "Explain it simply", "detail": "Pick three complex topics from your field and record a two-minute explanation of each for a 12-year-old. Ask a non-expert to listen to one and tell you what they understood. Done when their summary matches your main point.", "estMinutes": 120},
+        {"kind": "PROJECT", "title": "Elevator pitch", "detail": "Write and rehearse a 60-second introduction of yourself and your work for three audiences (a recruiter, a peer, a senior leader). Done when you can deliver each naturally without notes and have recorded them.", "estMinutes": 180}
+      ]
+    },
+    {
+      "title": "Meetings and Written Workplace Communication",
+      "summary": "Run efficient meetings and write clear emails and messages that get action.",
+      "level": 2,
+      "checks": [
+        "Can you write an agenda with a clear goal and decisions needed?",
+        "Can you write an email whose request is clear from the subject line and first sentence?",
+        "Can you facilitate a meeting so quieter people get heard and it ends on time with actions?"
+      ],
+      "items": [
+        {"kind": "LESSON", "title": "Effective meetings", "detail": "Learn how to set a goal, write an agenda, timebox, capture decisions and send a follow-up. Done when you have a reusable meeting template.", "estMinutes": 60},
+        {"kind": "EXERCISE", "title": "Rewrite five messages", "detail": "Take five real emails or chat messages you sent and rewrite them with the request first, short paragraphs and clear deadlines. Done when each is shorter and clearer than the original.", "estMinutes": 90},
+        {"kind": "PRACTICE", "title": "Run two meetings", "detail": "Run or co-run two real meetings using your template. Send written follow-ups within 24 hours. Done when you have notes on what worked and what to change.", "estMinutes": 180}
+      ]
+    },
+    {
+      "title": "Difficult Conversations and Feedback",
+      "summary": "Handle disagreement, give and receive feedback, and stay calm under pressure.",
+      "level": 3,
+      "checks": [
+        "Can you give feedback that describes a specific behaviour and its impact without judging the person?",
+        "Can you respond to criticism by asking questions before defending yourself?",
+        "Can you prepare for a difficult conversation by writing down facts, feelings and desired outcome?"
+      ],
+      "items": [
+        {"kind": "LESSON", "title": "Feedback models", "detail": "Learn situation-behaviour-impact feedback and how to ask for feedback well. Done when you can write three example pieces of feedback using the model.", "estMinutes": 60},
+        {"kind": "PRACTICE", "title": "Role-play difficult conversations", "detail": "With a friend or colleague, role-play three scenarios (missed deadline, disagreement on approach, saying no to extra work). Record or take notes and swap roles. Done when you have reflected on each in writing.", "estMinutes": 180},
+        {"kind": "EXERCISE", "title": "Ask for feedback", "detail": "Ask three people for one thing you do well and one thing to improve in how you communicate. Thank them without arguing. Done when you write an action plan from their answers.", "estMinutes": 90},
+        {"kind": "PROJECT", "title": "Real conversation, prepared", "detail": "Choose a real conversation you have been avoiding. Prepare with facts, impact, your request and possible responses, then have it. Done when you write a short reflection on what happened and what you would do differently.", "estMinutes": 120}
+      ]
+    },
+    {
+      "title": "Presentations and Storytelling",
+      "summary": "Plan, design and deliver presentations that hold attention and make a clear point.",
+      "level": 3,
+      "checks": [
+        "Can you state the single main message of your talk in one sentence?",
+        "Can you design slides that support you rather than repeat your words?",
+        "Can you tell a short story with a situation, a challenge and a result?",
+        "Can you handle audience questions you do not know the answer to calmly?"
+      ],
+      "items": [
+        {"kind": "LESSON", "title": "Talk structure and storytelling", "detail": "Learn how to open with a hook, organise three main points, use stories and examples, and close with a clear call to action. Done when you can outline a ten-minute talk in 15 minutes.", "estMinutes": 120},
+        {"kind": "EXERCISE", "title": "Slide makeover", "detail": "Take an old slide deck and redesign it: one idea per slide, large visuals, minimal text. Done when no slide has more than about 20 words.", "estMinutes": 180},
+        {"kind": "PRACTICE", "title": "Recorded five-minute talk", "detail": "Prepare and record a five-minute talk. Watch it, note three improvements, and record again. Done when you have both versions and your notes.", "estMinutes": 240}
+      ]
+    },
+    {
+      "title": "Persuasion and Capstone Talk",
+      "summary": "Influence decisions with evidence and empathy, and deliver a talk to a live audience.",
+      "level": 4,
+      "checks": [
+        "Can you tailor an argument to what your audience cares about?",
+        "Can you present a recommendation with options, trade-offs and a clear ask?",
+        "Can you deliver a 10 to 15 minute talk to a live audience with only brief notes?"
+      ],
+      "items": [
+        {"kind": "LESSON", "title": "Persuasion with integrity", "detail": "Learn how to understand stakeholders, frame proposals around their goals, use evidence and handle objections honestly. Done when you can map the stakeholders for a real decision.", "estMinutes": 90},
+        {"kind": "EXERCISE", "title": "One-page proposal", "detail": "Write a one-page proposal for a real improvement at work or in a community group: problem, options, recommendation, cost and ask. Done when someone who reads it can say what you want and why.", "estMinutes": 120},
+        {"kind": "PROJECT", "title": "Capstone: live talk with evidence of progress", "detail": "Deliver a 10 to 15 minute talk to a live audience (team meeting, meetup, club or class). Acceptance criteria: one-sentence main message; a clear structure with at least one story; slides or visuals that follow the one-idea-per-slide rule; delivered with brief notes only; at least five minutes of questions handled; feedback collected from at least three listeners; filler word count compared with your module 1 baseline. Record evidence: log the recording (or a written summary if recording is not allowed), the feedback and your reflection in Momentum.", "estMinutes": 600}
+      ]
+    }
+  ]
+}

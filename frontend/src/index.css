@@ -1,0 +1,166 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/*
+ * MOMENTUM design tokens: warm neutral paper, deep forest-navy ink, one warm amber spark used sparingly
+ * (progress, focus, highlights). Calm and premium - never loud. Change brand colours here only.
+ */
+:root {
+  --bg: #f7f4ee;
+  --surface: #fffdf9;
+  --surface-2: #efeae0;
+  --border: #e2dbcd;
+  --fg: #16221f;
+  --muted: #5d6762;
+  --accent: #1d3b34;
+  --accent-hover: #16302a;
+  --accent-strong: #1f5a4b;
+  --accent-soft: #e3ece7;
+  --accent-fg: #ffffff;
+  --spark: #e39b2d;
+  --spark-soft: #fbeed6;
+  --danger: #b5452f;
+  --danger-soft: #f8e3de;
+  --success: #2f7d5b;
+  --success-soft: #dcefe5;
+  --info: #2f5f8a;
+  --info-soft: #e2ebf4;
+  --warning: #9a6a12;
+  --warning-soft: #f8ecd2;
+  --ring: #1f5a4b;
+  --chart-1: #1f5a4b;
+  --chart-2: #e39b2d;
+  --chart-3: #2f6db5;
+  --chart-4: #b5452f;
+  --chart-5: #7a5aa8;
+  --chart-6: #7fa8a0;
+  color-scheme: light;
+}
+
+.dark {
+  --bg: #0e1513;
+  --surface: #141e1b;
+  --surface-2: #1b2824;
+  --border: #283833;
+  --fg: #ebe7de;
+  --muted: #9aa6a0;
+  --accent: #8fcbb4;
+  --accent-hover: #a6d8c4;
+  --accent-strong: #9fd6c0;
+  --accent-soft: #1b2c27;
+  --accent-fg: #0e1513;
+  --spark: #f2b544;
+  --spark-soft: #33280f;
+  --danger: #ef8a76;
+  --danger-soft: #3a1f19;
+  --success: #6fbf97;
+  --success-soft: #16301f;
+  --info: #8cb6dc;
+  --info-soft: #172634;
+  --warning: #e3b55e;
+  --warning-soft: #30260f;
+  --ring: #8fcbb4;
+  --chart-1: #8fcbb4;
+  --chart-2: #f2b544;
+  --chart-3: #8cb6dc;
+  --chart-4: #ef8a76;
+  --chart-5: #b9a0dc;
+  --chart-6: #7fa8a0;
+  color-scheme: dark;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-border: var(--border);
+  --color-fg: var(--fg);
+  --color-muted: var(--muted);
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-strong: var(--accent-strong);
+  --color-accent-soft: var(--accent-soft);
+  --color-accent-fg: var(--accent-fg);
+  --color-spark: var(--spark);
+  --color-spark-soft: var(--spark-soft);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+  --color-info: var(--info);
+  --color-info-soft: var(--info-soft);
+  --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
+  --color-ring: var(--ring);
+  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: "Fraunces", Georgia, serif;
+  --font-mono: ui-monospace, "Cascadia Mono", monospace;
+}
+
+html,
+body {
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+body {
+  min-height: 100dvh;
+}
+
+* {
+  border-color: var(--border);
+}
+
+:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+.pb-safe {
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  scrollbar-width: none;
+}
+
+@keyframes fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+/* Small, safe Markdown rendering (coach replies). */
+.prose-tq h1, .prose-tq h2, .prose-tq h3 { font-family: var(--font-display); font-weight: 600; margin: 1em 0 0.35em; }
+.prose-tq h1 { font-size: 1.4rem; }
+.prose-tq h2 { font-size: 1.2rem; }
+.prose-tq h3 { font-size: 1.05rem; }
+.prose-tq p { margin: 0.45em 0; line-height: 1.7; }
+.prose-tq ul, .prose-tq ol { margin: 0.4em 0 0.4em 1.25rem; }
+.prose-tq ul { list-style: disc; }
+.prose-tq ol { list-style: decimal; }
+.prose-tq li { margin: 0.2em 0; line-height: 1.65; }
+.prose-tq blockquote { border-left: 3px solid var(--spark); padding-left: 0.75rem; color: var(--muted); margin: 0.5em 0; }
+.prose-tq code { font-family: var(--font-mono); font-size: 0.9em; background: var(--surface-2); border-radius: 6px; padding: 0.05em 0.35em; }
+.prose-tq a { color: var(--accent-strong); text-decoration: underline; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+@media print {
+  header, nav, .no-print { display: none !important; }
+}

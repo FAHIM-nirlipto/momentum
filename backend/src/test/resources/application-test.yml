@@ -1,0 +1,28 @@
+# Tests run against an embedded PostgreSQL started by IntegrationTestBase (datasource URL is injected there).
+spring:
+  jpa:
+    open-in-view: false
+
+app:
+  jwt:
+    # tests move a controllable clock across days
+    access-token-ttl: P30D
+    secret: test-only-jwt-secret-0123456789abcdef0123456789abcdef
+  rate-limit:
+    limits:
+      login: 1000
+      register: 1000
+      forgot-password: 1000
+      refresh: 1000
+      coach-chat: 1000
+  scheduler:
+    enabled: false
+  seed:
+    enabled: false
+  ai:
+    provider: OFF
+
+logging:
+  level:
+    root: WARN
+    com.momentum: INFO

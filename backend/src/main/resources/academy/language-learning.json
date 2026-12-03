@@ -1,0 +1,105 @@
+{
+  "code": "language-learning",
+  "title": "Learning a New Language",
+  "summary": "A practical, language-agnostic path for learning any new language. You learn how to learn, build core vocabulary with spaced repetition, master pronunciation and essential grammar, and practise listening, speaking, reading and writing every week, moving from survival phrases to confident everyday conversation.",
+  "category": "LANGUAGE",
+  "prerequisites": "None. Choose one target language and commit to short daily practice. A phone for recording yourself is helpful.",
+  "estHours": 300,
+  "modules": [
+    {
+      "title": "Learning How to Learn and Setting Up",
+      "summary": "Set a clear goal, choose resources, and build a daily routine with spaced repetition from day one.",
+      "level": 1,
+      "checks": [
+        "Can you state your goal for the language in one specific sentence (for example, order food and chat about my day)?",
+        "Can you explain spaced repetition and why it beats cramming?",
+        "Can you review flashcards daily for two weeks without missing a day?"
+      ],
+      "items": [
+        {"kind": "LESSON", "title": "Learning How to Learn", "detail": "Take the free Learning How to Learn course (audit option) to understand focused and diffuse thinking, chunking and spaced practice. Done when you write a one-page plan for how you will study.", "estMinutes": 600, "resourceName": "Learning How to Learn (Coursera)", "resourceUrl": "https://www.coursera.org/learn/learning-how-to-learn"},
+        {"kind": "EXERCISE", "title": "Set up spaced repetition", "detail": "Install Anki or another spaced repetition app, create a deck for your language, and add your first 50 high-frequency words with audio where possible. Done when you have reviewed for seven days in a row.", "estMinutes": 180, "resourceName": "Anki", "resourceUrl": "https://apps.ankiweb.net"},
+        {"kind": "PRACTICE", "title": "Baseline recording", "detail": "Record yourself saying everything you can in the language for one minute (even if it is only greetings). Save it to compare later. Done when the recording is saved with today's date.", "estMinutes": 20}
+      ]
+    },
+    {
+      "title": "Sounds, Script and Survival Phrases",
+      "summary": "Learn the sound system and writing system, and master greetings and essential everyday phrases.",
+      "level": 1,
+      "checks": [
+        "Can you read the writing system aloud slowly, including any special characters or tones?",
+        "Can you introduce yourself, ask simple questions and say you do not understand?",
+        "Can you count to 100 and tell the time?",
+        "Can you hear the difference between sounds that do not exist in your native language?"
+      ],
+      "items": [
+        {"kind": "LESSON", "title": "Pronunciation and script", "detail": "Study the alphabet or script and the main sounds of your target language using a free reputable course or textbook. Done when you can read any simple word aloud and a speaker or recording check confirms your sounds.", "estMinutes": 600},
+        {"kind": "PRACTICE", "title": "Shadowing practice", "detail": "Each day, listen to short native audio clips and repeat them immediately, copying rhythm and intonation. Record and compare. Done when you have shadowed for 14 days.", "estMinutes": 280},
+        {"kind": "EXERCISE", "title": "Survival phrase deck", "detail": "Add 100 survival phrases (greetings, directions, shopping, food, emergencies) to your spaced repetition deck, using real example sentences from sources such as Tatoeba. Done when you recall at least 80 percent on review.", "estMinutes": 300, "resourceName": "Tatoeba", "resourceUrl": "https://tatoeba.org"},
+        {"kind": "PROJECT", "title": "Self-introduction video", "detail": "Write and record a two-minute self-introduction: name, where you live, work or study, hobbies and why you are learning the language. Done when you can deliver it without reading.", "estMinutes": 180}
+      ]
+    },
+    {
+      "title": "Core Grammar and the First 1000 Words",
+      "summary": "Learn the grammar you need for simple sentences in past, present and future, and grow vocabulary to about a thousand common words.",
+      "level": 2,
+      "checks": [
+        "Can you form statements, questions and negatives in present, past and future?",
+        "Can you recognise around 1000 common words in your review deck?",
+        "Can you describe your daily routine in at least ten sentences?"
+      ],
+      "items": [
+        {"kind": "LESSON", "title": "Essential grammar", "detail": "Work through the core grammar of a beginner textbook or free course: word order, verb forms, articles or particles, plurals and question words. Done when you can explain each rule with your own example sentence.", "estMinutes": 1200},
+        {"kind": "PRACTICE", "title": "Daily vocabulary reviews", "detail": "Add about ten new words a day in sentence form and complete your reviews every day. Done when your deck reaches around 1000 items with steady retention.", "estMinutes": 1800, "resourceName": "Anki", "resourceUrl": "https://apps.ankiweb.net"},
+        {"kind": "EXERCISE", "title": "Daily journal", "detail": "Write five to ten simple sentences a day about your day. Look up words you need and add them to your deck. Done when you have 30 journal entries.", "estMinutes": 600}
+      ]
+    },
+    {
+      "title": "Listening and Speaking Practice",
+      "summary": "Train your ear with graded audio and start real conversations with speakers.",
+      "level": 2,
+      "checks": [
+        "Can you understand the main idea of a slow, clear audio clip on a familiar topic?",
+        "Can you hold a ten-minute conversation about everyday topics with some pauses?",
+        "Can you ask someone to repeat or explain and keep the conversation going?",
+        "Can you speak for two minutes without switching to your native language?"
+      ],
+      "items": [
+        {"kind": "PRACTICE", "title": "Graded listening", "detail": "Listen to beginner podcasts or graded audio for 20 minutes a day. First listen without text, then with a transcript. Done when you have logged 20 sessions.", "estMinutes": 400},
+        {"kind": "PRACTICE", "title": "Weekly conversation sessions", "detail": "Book or arrange at least one 30-minute conversation a week with a speaker (a tutor, language exchange partner or community group). Prepare three topics beforehand and note new words afterwards. Done when you complete eight sessions.", "estMinutes": 480},
+        {"kind": "EXERCISE", "title": "Role-play scenarios", "detail": "Script and practise ten everyday scenarios (ordering food, booking a room, visiting a doctor, small talk). Record each. Done when you can perform each without the script.", "estMinutes": 300},
+        {"kind": "PROJECT", "title": "Recorded conversation", "detail": "With permission, record a 15-minute conversation with a speaker on everyday topics. Listen back and list your five most frequent mistakes. Done when you have the recording and an improvement list.", "estMinutes": 120}
+      ]
+    },
+    {
+      "title": "Reading, Writing and Expanding Range",
+      "summary": "Read real texts, write longer pieces with feedback, and move from everyday topics to opinions and stories.",
+      "level": 3,
+      "checks": [
+        "Can you read a short article on a familiar topic and summarise it in the language?",
+        "Can you write a 250-word text that connects ideas with linking words?",
+        "Can you express and justify an opinion in conversation?"
+      ],
+      "items": [
+        {"kind": "PRACTICE", "title": "Extensive reading", "detail": "Read graded readers or simple news articles for 20 minutes a day without looking up every word. Keep a list of books or articles finished. Done when you have read for 30 days.", "estMinutes": 600},
+        {"kind": "EXERCISE", "title": "Corrected writing", "detail": "Write one 200 to 300 word piece a week (a story, an opinion, a letter) and get it corrected by a tutor or speaker. Add corrections to your deck. Done when you have eight corrected pieces.", "estMinutes": 480},
+        {"kind": "PRACTICE", "title": "Opinion conversations", "detail": "In your conversation sessions, discuss topics that require opinions and reasons (work, technology, culture). Done when you complete six such sessions and note useful phrases.", "estMinutes": 360}
+      ]
+    },
+    {
+      "title": "Fluency Building and Capstone",
+      "summary": "Consolidate your skills, prepare for real-world use, and demonstrate your progress against your starting point.",
+      "level": 4,
+      "checks": [
+        "Can you speak for five minutes on a familiar topic with only occasional pauses?",
+        "Can you follow a native-speed video on a familiar topic and explain its main points?",
+        "Can you handle an unexpected situation (a misunderstanding, a complaint) in the language?",
+        "Can you show clear improvement compared with your day-one recording?"
+      ],
+      "items": [
+        {"kind": "PRACTICE", "title": "Immersion week", "detail": "For one week, switch your phone, one hobby (videos, music, news) and your notes to the language. Log time spent each day. Done when you have a seven-day log.", "estMinutes": 600},
+        {"kind": "EXERCISE", "title": "Self-assessment against a level framework", "detail": "Use the official descriptors of a standard framework (for example the CEFR can-do statements) to rate yourself in listening, reading, speaking and writing, with an example for each rating. Done when you have a written self-assessment and next goals.", "estMinutes": 120},
+        {"kind": "PROJECT", "title": "Capstone: real-world language performance", "detail": "Show what you can do in the language. Acceptance criteria: a recorded five-minute talk on a topic you care about, without notes; a recorded 20-minute conversation with a speaker covering everyday and opinion topics; a 400-word written piece corrected by a speaker with your revisions; a summary of a native-level article or video in the language; a side-by-side comparison of your day-one recording and today; your updated self-assessment. Record evidence: log the recordings, the writing sample and the comparison notes in Momentum.", "estMinutes": 900}
+      ]
+    }
+  ]
+}

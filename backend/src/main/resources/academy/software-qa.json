@@ -1,0 +1,102 @@
+{
+  "code": "software-qa",
+  "title": "Software Quality Assurance and Test Automation",
+  "summary": "Learn to find bugs early and build confidence in software. The track covers testing fundamentals, test design techniques, manual and exploratory testing, API testing, UI automation with Playwright, testing in CI and quality strategy, and ends with a complete automated test suite for a real application.",
+  "category": "PROGRAMMING",
+  "prerequisites": "Basic computer skills. Basic programming (any language) is needed from module 4 onward.",
+  "estHours": 180,
+  "modules": [
+    {
+      "title": "Testing Fundamentals",
+      "summary": "Understand why testing matters, the levels and types of testing, and how to write clear bug reports.",
+      "level": 1,
+      "checks": [
+        "Can you explain the difference between unit, integration, system and acceptance testing?",
+        "Can you write a bug report that a developer can reproduce without asking questions?",
+        "Can you explain verification versus validation?"
+      ],
+      "items": [
+        {"kind": "LESSON", "title": "Testing principles and levels", "detail": "Study the seven testing principles, test levels, test types and the test pyramid. Done when you can explain each in one or two sentences.", "estMinutes": 240},
+        {"kind": "EXERCISE", "title": "Bug report writing", "detail": "Explore a public website or open-source app, find five issues (functional, usability or visual) and write a full report for each: title, steps, expected, actual, environment, severity and evidence. Done when someone else can reproduce each from your report.", "estMinutes": 240},
+        {"kind": "PRACTICE", "title": "Test a familiar app", "detail": "Pick an app you use daily and list 30 things you would test, grouped by feature. Done when your list includes negative and edge cases.", "estMinutes": 120}
+      ]
+    },
+    {
+      "title": "Test Design Techniques",
+      "summary": "Design effective test cases using equivalence partitioning, boundary values, decision tables and state transitions.",
+      "level": 2,
+      "checks": [
+        "Can you apply boundary value analysis to an input field with rules?",
+        "Can you build a decision table for a feature with several conditions?",
+        "Can you draw a state transition diagram and derive tests from it?",
+        "Can you explain how you decide when you have tested enough?"
+      ],
+      "items": [
+        {"kind": "LESSON", "title": "Black-box test design techniques", "detail": "Learn equivalence partitioning, boundary values, decision tables, state transitions and pairwise testing. Done when you can apply each to a small example.", "estMinutes": 300},
+        {"kind": "EXERCISE", "title": "Design tests for a sign-up form", "detail": "Given rules for username, password, email and age, design a minimal but thorough set of test cases using the techniques. Done when each test case names the technique it comes from.", "estMinutes": 240},
+        {"kind": "PROJECT", "title": "Test plan for a small app", "detail": "Write a test plan for an open-source or demo web app: scope, risks, approach, test cases, entry and exit criteria. Execute the test cases and report results. Done when you have a results table and bug reports.", "estMinutes": 600}
+      ]
+    },
+    {
+      "title": "Exploratory and API Testing",
+      "summary": "Run structured exploratory sessions and test HTTP APIs directly.",
+      "level": 2,
+      "checks": [
+        "Can you run a time-boxed exploratory session with a charter and notes?",
+        "Can you test an API for status codes, validation and error handling?",
+        "Can you explain what makes API tests faster and more stable than UI tests?"
+      ],
+      "items": [
+        {"kind": "LESSON", "title": "Exploratory testing with charters", "detail": "Learn session-based exploratory testing: charters, time boxes, notes and debriefs. Done when you can write a good charter for any feature.", "estMinutes": 180},
+        {"kind": "PRACTICE", "title": "Three exploratory sessions", "detail": "Run three 60-minute sessions on a demo app with different charters. Done when each has notes, bugs found and questions raised.", "estMinutes": 240},
+        {"kind": "EXERCISE", "title": "Manual API testing", "detail": "Use an API client or curl to test a public demo API: valid requests, missing fields, wrong types, auth failures and large inputs. Done when you have a table of requests and observed responses.", "estMinutes": 240}
+      ]
+    },
+    {
+      "title": "Unit and API Test Automation",
+      "summary": "Write automated unit tests and API tests in code, with good structure and data handling.",
+      "level": 3,
+      "checks": [
+        "Can you write unit tests with clear arrange-act-assert structure?",
+        "Can you automate API tests that create their own data and clean up?",
+        "Can you explain mocks, stubs and fakes and when each is appropriate?",
+        "Can you make a flaky test reliable?"
+      ],
+      "items": [
+        {"kind": "LESSON", "title": "Unit testing frameworks", "detail": "Learn a unit test framework for your language (for example JUnit 5 for Java or pytest for Python): assertions, fixtures, parameterised tests. Done when you can test a small class thoroughly.", "estMinutes": 300, "resourceName": "JUnit 5 User Guide", "resourceUrl": "https://junit.org/junit5/docs/current/user-guide/"},
+        {"kind": "EXERCISE", "title": "Automate your API test table", "detail": "Convert your manual API tests into an automated suite in code. Each test sets up its own data. Done when the suite runs in one command and passes reliably three times in a row.", "estMinutes": 480},
+        {"kind": "PROJECT", "title": "API regression suite", "detail": "Build an API test suite of at least 30 tests for a demo or your own API, including negative and authorisation cases, with a readable report. Done when it runs in under two minutes.", "estMinutes": 720}
+      ]
+    },
+    {
+      "title": "UI Automation with Playwright",
+      "summary": "Automate browser tests with Playwright using stable locators, good structure and debugging tools.",
+      "level": 3,
+      "checks": [
+        "Can you write Playwright tests using role-based locators rather than fragile CSS paths?",
+        "Can you structure tests with fixtures or page objects to avoid duplication?",
+        "Can you debug a failing UI test using traces and screenshots?"
+      ],
+      "items": [
+        {"kind": "LESSON", "title": "Playwright getting started", "detail": "Follow the Playwright introduction docs: install, write tests, locators, assertions, the trace viewer. Done when you can automate a login flow.", "estMinutes": 360, "resourceName": "Playwright documentation", "resourceUrl": "https://playwright.dev/docs/intro"},
+        {"kind": "EXERCISE", "title": "Automate five user journeys", "detail": "Automate five critical user journeys on a demo web app. Use auto-waiting and avoid fixed sleeps. Done when all five pass ten runs in a row.", "estMinutes": 600},
+        {"kind": "PRACTICE", "title": "Flakiness hunt", "detail": "Run your suite many times in parallel, record any failures, and fix their causes. Done when you write a short note on each cause found.", "estMinutes": 240}
+      ]
+    },
+    {
+      "title": "Quality in CI and Capstone",
+      "summary": "Run tests in continuous integration, report quality clearly and define a test strategy for a team.",
+      "level": 4,
+      "checks": [
+        "Can you run unit, API and UI tests in a CI pipeline with useful reports?",
+        "Can you write a test strategy that balances speed, coverage and risk?",
+        "Can you explain quality status to a product manager in plain language?"
+      ],
+      "items": [
+        {"kind": "LESSON", "title": "Tests in GitHub Actions", "detail": "Run your test suites in GitHub Actions with artifacts for reports and traces. Done when a failing test shows its trace in the pipeline output.", "estMinutes": 240, "resourceName": "GitHub Actions documentation", "resourceUrl": "https://docs.github.com/en/actions"},
+        {"kind": "PRACTICE", "title": "Write a test strategy", "detail": "Write a two-page test strategy for a product: risks, what is tested at which level, tools, environments and quality gates. Done when a peer can review it and understand what is and is not covered.", "estMinutes": 240},
+        {"kind": "PROJECT", "title": "Capstone: full test suite for a real app", "detail": "Choose an open-source or your own web application. Acceptance criteria: written test strategy and risk list; at least 20 unit tests; at least 25 API tests including negative and auth cases; at least 8 Playwright end-to-end journeys with role-based locators; all suites run in CI on every push with HTML reports; suite passes ten consecutive runs without flaky failures; at least five well-written bug reports for real issues found. Record evidence: log the repo link, a CI run link or screenshot and the bug reports in Momentum.", "estMinutes": 2400}
+      ]
+    }
+  ]
+}

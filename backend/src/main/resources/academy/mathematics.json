@@ -1,0 +1,107 @@
+{
+  "code": "mathematics",
+  "title": "Mathematics Foundations to Calculus and Linear Algebra",
+  "summary": "Build real mathematical understanding step by step, from arithmetic and algebra through functions, trigonometry, probability, calculus and linear algebra. Each module combines clear explanations with regular problem sets so that skills stick, and the track ends with an applied project that uses what you have learned.",
+  "category": "MATH",
+  "prerequisites": "Basic arithmetic. A notebook and pencil for working problems by hand.",
+  "estHours": 250,
+  "modules": [
+    {
+      "title": "Number Sense and Pre-Algebra",
+      "summary": "Strengthen fractions, decimals, percentages, ratios, exponents and order of operations so later topics feel easy.",
+      "level": 1,
+      "checks": [
+        "Can you add, subtract, multiply and divide fractions without a calculator?",
+        "Can you convert between fractions, decimals and percentages quickly?",
+        "Can you solve percentage increase and decrease problems from everyday life?",
+        "Can you simplify expressions with exponents and apply the order of operations correctly?"
+      ],
+      "items": [
+        {"kind": "LESSON", "title": "Pre-algebra review", "detail": "Use Khan Academy to review fractions, decimals, ratios, percentages, negative numbers and exponents. Take the unit tests to find gaps first. Done when you score at least 90 percent on each unit test.", "estMinutes": 720, "resourceName": "Khan Academy Math", "resourceUrl": "https://www.khanacademy.org/math"},
+        {"kind": "PRACTICE", "title": "Daily mental maths", "detail": "Spend ten minutes a day for two weeks on mental arithmetic and estimation (tips, discounts, unit prices). Done when you have logged 14 sessions.", "estMinutes": 140},
+        {"kind": "EXERCISE", "title": "Real-life problem set", "detail": "Solve 25 word problems about budgets, recipes, travel times and interest. Show your working. Done when you check every answer and correct mistakes.", "estMinutes": 240}
+      ]
+    },
+    {
+      "title": "Algebra",
+      "summary": "Solve linear and quadratic equations and inequalities, work with polynomials, and model situations with equations.",
+      "level": 2,
+      "checks": [
+        "Can you solve a linear equation and a system of two linear equations by hand?",
+        "Can you factor a quadratic and solve it using the quadratic formula?",
+        "Can you turn a word problem into an equation and solve it?",
+        "Can you graph a line from its equation and find its slope and intercept?"
+      ],
+      "items": [
+        {"kind": "LESSON", "title": "Algebra 1 and 2 essentials", "detail": "Study linear equations, inequalities, systems, polynomials, factoring and quadratics using Khan Academy or the OpenStax algebra textbooks. Done when you pass the unit quizzes for each topic.", "estMinutes": 1200, "resourceName": "OpenStax Math", "resourceUrl": "https://openstax.org/subjects/math"},
+        {"kind": "EXERCISE", "title": "Weekly algebra problem sets", "detail": "Each week, do 30 mixed algebra problems from the end-of-chapter exercises, without looking at worked examples. Done when you complete four weekly sets with corrections.", "estMinutes": 720},
+        {"kind": "PROJECT", "title": "Model a real decision", "detail": "Pick a real decision (two phone plans, two job offers, rent versus buy over five years) and model it with equations and a graph. Done when a written page explains the break-even point and your conclusion.", "estMinutes": 240}
+      ]
+    },
+    {
+      "title": "Functions, Graphs and Trigonometry",
+      "summary": "Understand functions as relationships, work with exponential and logarithmic functions, and learn trigonometry.",
+      "level": 2,
+      "checks": [
+        "Can you explain what a function is and identify domain and range?",
+        "Can you sketch linear, quadratic, exponential and logarithmic functions without plotting software?",
+        "Can you solve right-triangle problems using sine, cosine and tangent?",
+        "Can you use logarithms to solve an exponential growth problem?"
+      ],
+      "items": [
+        {"kind": "LESSON", "title": "Precalculus", "detail": "Study functions, transformations, exponentials, logarithms and trigonometry using the OpenStax precalculus text or Khan Academy. Done when you pass the end-of-chapter review for each topic.", "estMinutes": 1200, "resourceName": "OpenStax Math", "resourceUrl": "https://openstax.org/subjects/math"},
+        {"kind": "EXERCISE", "title": "Graph sketching drills", "detail": "Sketch 20 functions by hand, then check them with a graphing tool. Done when at least 18 of your sketches have the correct shape, intercepts and asymptotes.", "estMinutes": 240},
+        {"kind": "PRACTICE", "title": "Spaced review", "detail": "Each week, redo five problems from earlier modules alongside new work. Done when you have kept this up for four weeks.", "estMinutes": 200}
+      ]
+    },
+    {
+      "title": "Probability and Statistics",
+      "summary": "Reason about chance and data: counting, probability rules, distributions and basic inference.",
+      "level": 3,
+      "checks": [
+        "Can you compute probabilities using counting, complements and conditional probability?",
+        "Can you explain expected value and use it to compare two choices?",
+        "Can you describe a normal distribution and use z-scores?",
+        "Can you interpret a confidence interval in plain words?"
+      ],
+      "items": [
+        {"kind": "LESSON", "title": "Statistics and probability", "detail": "Work through the Khan Academy statistics and probability course or the OpenStax introductory statistics text. Done when you pass the unit tests on probability, distributions and inference.", "estMinutes": 1200, "resourceName": "Khan Academy Math", "resourceUrl": "https://www.khanacademy.org/math"},
+        {"kind": "EXERCISE", "title": "Probability problem set", "detail": "Solve 30 probability problems including dice, cards, medical tests and games. Done when you can explain your reasoning for each in writing.", "estMinutes": 360},
+        {"kind": "PROJECT", "title": "Simulate and verify", "detail": "Pick three probability problems and check your answers by running simulations (with a spreadsheet or code) or by repeated physical trials. Done when a short report compares theory with results.", "estMinutes": 300}
+      ]
+    },
+    {
+      "title": "Calculus",
+      "summary": "Understand limits, derivatives and integrals, and use them to model change and accumulation.",
+      "level": 3,
+      "checks": [
+        "Can you explain a derivative as a rate of change and as the slope of a tangent line?",
+        "Can you differentiate polynomials, products, quotients and compositions using the rules?",
+        "Can you solve an optimisation problem with derivatives?",
+        "Can you explain an integral as accumulated area and compute basic integrals?"
+      ],
+      "items": [
+        {"kind": "LESSON", "title": "Calculus intuition", "detail": "Watch the Essence of Calculus series by 3Blue1Brown before formal study. Done when you can explain the derivative and integral ideas in your own words.", "estMinutes": 240, "resourceName": "3Blue1Brown", "resourceUrl": "https://www.3blue1brown.com"},
+        {"kind": "LESSON", "title": "Single-variable calculus course", "detail": "Study limits, derivatives, applications and integrals using the OpenStax Calculus Volume 1 text, Khan Academy, or MIT OpenCourseWare single-variable calculus. Done when you complete the problem sets for each chapter.", "estMinutes": 1800, "resourceName": "MIT OpenCourseWare", "resourceUrl": "https://ocw.mit.edu"},
+        {"kind": "EXERCISE", "title": "Applied calculus problems", "detail": "Solve 20 applied problems on related rates, optimisation and areas. Done when each solution includes a diagram, equations and a sentence interpreting the answer.", "estMinutes": 480}
+      ]
+    },
+    {
+      "title": "Linear Algebra and Applied Capstone",
+      "summary": "Learn vectors, matrices and linear transformations, then apply your maths to a real problem.",
+      "level": 4,
+      "checks": [
+        "Can you multiply matrices and explain a matrix as a transformation of space?",
+        "Can you solve a system of linear equations with matrices?",
+        "Can you explain eigenvectors in plain language with an example?",
+        "Can you choose the right mathematical tool for a real problem and justify it?"
+      ],
+      "items": [
+        {"kind": "LESSON", "title": "Linear algebra intuition", "detail": "Watch the Essence of Linear Algebra series by 3Blue1Brown. Done when you can explain vectors, span, determinants and eigenvectors visually.", "estMinutes": 300, "resourceName": "3Blue1Brown", "resourceUrl": "https://www.3blue1brown.com"},
+        {"kind": "LESSON", "title": "Linear algebra course", "detail": "Study linear algebra using MIT OpenCourseWare or Khan Academy: systems, matrices, determinants, vector spaces and eigenvalues. Done when you complete the problem sets.", "estMinutes": 1500, "resourceName": "MIT OpenCourseWare", "resourceUrl": "https://ocw.mit.edu"},
+        {"kind": "EXERCISE", "title": "Matrix problem set", "detail": "Solve 25 problems by hand on matrix operations, solving systems, determinants and eigenvalues. Check answers with software afterwards. Done when every error is understood and corrected.", "estMinutes": 480},
+        {"kind": "PROJECT", "title": "Capstone: applied mathematics report", "detail": "Choose a real question and answer it with mathematics from this track (for example optimising a budget, modelling population or loan growth, analysing survey data, or ranking items with matrices). Acceptance criteria: the question stated clearly; assumptions listed; at least two different areas of maths used (for example calculus and statistics); all working shown; results checked by a second method or simulation; limitations discussed; a three to five page written report. Record evidence: log the report (scanned handwritten working is fine) in Momentum.", "estMinutes": 900}
+      ]
+    }
+  ]
+}

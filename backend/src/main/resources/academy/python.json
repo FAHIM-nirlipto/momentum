@@ -1,0 +1,106 @@
+{
+  "code": "python",
+  "title": "Python Programming",
+  "summary": "Go from first lines of Python to writing clean, tested programs that automate real tasks. You learn the core language, data structures, files, modules, object-oriented design, testing and working with web APIs, and finish with a complete tool you can show others.",
+  "category": "PROGRAMMING",
+  "prerequisites": "None. Basic computer skills are enough.",
+  "estHours": 150,
+  "modules": [
+    {
+      "title": "Python Basics",
+      "summary": "Install Python, use the interactive shell, and learn variables, numbers, strings, conditions, loops and functions.",
+      "level": 1,
+      "checks": [
+        "Can you install Python and run a script from the terminal?",
+        "Can you write a function that takes parameters and returns a value?",
+        "Can you use for and while loops with break and continue correctly?",
+        "Can you format strings with f-strings and slice them?"
+      ],
+      "items": [
+        {"kind": "LESSON", "title": "Official tutorial: chapters 1 to 4", "detail": "Install Python 3 and work through the first four chapters of the official tutorial, typing every example in the interactive shell. Done when you can write a small function with a loop and a condition from memory.", "estMinutes": 300, "resourceName": "The Python Tutorial", "resourceUrl": "https://docs.python.org/3/tutorial/"},
+        {"kind": "EXERCISE", "title": "Fifteen warm-up problems", "detail": "Solve fifteen small problems such as counting vowels, checking palindromes, computing factorials, converting units and printing patterns. Done when each one passes your own test inputs.", "estMinutes": 360},
+        {"kind": "PRACTICE", "title": "Daily 20-minute coding habit", "detail": "For one week, spend 20 minutes a day solving one small problem in Python without copying solutions. Log what you solved. Done when you have seven entries.", "estMinutes": 140}
+      ]
+    },
+    {
+      "title": "Data Structures and Files",
+      "summary": "Use lists, tuples, dictionaries and sets effectively, read and write files, and handle errors with exceptions.",
+      "level": 2,
+      "checks": [
+        "Can you choose between a list, dict and set for a problem and explain why?",
+        "Can you write list and dict comprehensions?",
+        "Can you read a CSV file, process it and write the results to a new file?",
+        "Can you catch specific exceptions and show helpful error messages?"
+      ],
+      "items": [
+        {"kind": "LESSON", "title": "Data structures and comprehensions", "detail": "Study chapter 5 of the official tutorial. Practise list methods, dictionaries, sets, tuples and comprehensions. Done when you can rewrite three loops as comprehensions.", "estMinutes": 180, "resourceName": "The Python Tutorial", "resourceUrl": "https://docs.python.org/3/tutorial/"},
+        {"kind": "LESSON", "title": "Files, the csv and json modules, and exceptions", "detail": "Learn with-statements, reading and writing text, csv and json, and try/except/finally. Done when you can load a JSON file, modify it and save it back safely.", "estMinutes": 180},
+        {"kind": "EXERCISE", "title": "Word frequency counter", "detail": "Write a script that reads a text file, counts word frequencies (case-insensitive, ignoring punctuation) and prints the top 20. Done when it handles a missing file gracefully and produces correct counts on a sample text.", "estMinutes": 180},
+        {"kind": "PROJECT", "title": "Personal expense tracker (command line)", "detail": "Build a CLI that adds expenses with date, category and amount, stores them in a CSV or JSON file, and prints monthly totals per category. Done when data persists between runs and bad input is rejected with a clear message.", "estMinutes": 600}
+      ]
+    },
+    {
+      "title": "Modules, Packages and the Standard Library",
+      "summary": "Organise code into modules, use virtual environments and pip, and get to know useful parts of the standard library.",
+      "level": 2,
+      "checks": [
+        "Can you create a virtual environment and install a package with pip?",
+        "Can you split a program into modules and import between them?",
+        "Can you use pathlib, datetime and argparse in a script?"
+      ],
+      "items": [
+        {"kind": "LESSON", "title": "Modules and virtual environments", "detail": "Read the tutorial chapters on modules and virtual environments. Create a venv, install requests, and freeze a requirements.txt. Done when another person could recreate your environment from that file.", "estMinutes": 150, "resourceName": "The Python Tutorial", "resourceUrl": "https://docs.python.org/3/tutorial/"},
+        {"kind": "EXERCISE", "title": "File organiser script", "detail": "Write a script using pathlib and argparse that sorts files in a folder into subfolders by extension, with a --dry-run flag. Done when dry-run prints the plan and a real run moves files correctly.", "estMinutes": 240},
+        {"kind": "PRACTICE", "title": "Refactor the expense tracker into a package", "detail": "Split your expense tracker into modules (storage, reports, cli). Done when the program behaves exactly as before and each module has one clear responsibility.", "estMinutes": 180}
+      ]
+    },
+    {
+      "title": "Object-Oriented Python and Testing",
+      "summary": "Write classes, use dataclasses, understand dunder methods, and test your code with pytest.",
+      "level": 3,
+      "checks": [
+        "Can you design a class with methods, properties and a sensible __repr__?",
+        "Can you explain when a dataclass is a good fit?",
+        "Can you write pytest tests including fixtures and parametrised cases?",
+        "Can you explain how inheritance and composition differ and when to prefer each?"
+      ],
+      "items": [
+        {"kind": "LESSON", "title": "Classes and dataclasses", "detail": "Study the tutorial chapter on classes and the dataclasses module. Model an inventory with Product and Warehouse classes. Done when you can add, remove and report stock with validation.", "estMinutes": 240, "resourceName": "The Python Tutorial", "resourceUrl": "https://docs.python.org/3/tutorial/"},
+        {"kind": "LESSON", "title": "Testing with pytest", "detail": "Install pytest and learn test discovery, assertions, fixtures and parametrize. Done when you have tests for the inventory classes covering normal and error cases.", "estMinutes": 180},
+        {"kind": "EXERCISE", "title": "Test-first bank account", "detail": "Write tests first for a BankAccount (deposit, withdraw, overdraft rule, transfer, statement), then implement until they pass. Done when all tests pass and you added at least two edge-case tests.", "estMinutes": 240},
+        {"kind": "PROJECT", "title": "Tested inventory manager", "detail": "Turn the inventory model into a CLI app with persistence and a pytest suite of at least 20 tests. Done when tests pass and a fresh clone runs with one setup command.", "estMinutes": 600}
+      ]
+    },
+    {
+      "title": "Working with the Web and Data",
+      "summary": "Call web APIs with requests, parse JSON, do light data analysis with pandas, and schedule automations.",
+      "level": 3,
+      "checks": [
+        "Can you call a public JSON API, handle errors and timeouts, and parse the response?",
+        "Can you load a CSV into pandas and compute grouped summaries?",
+        "Can you keep secrets like API keys out of your source code?"
+      ],
+      "items": [
+        {"kind": "LESSON", "title": "HTTP requests and JSON APIs", "detail": "Learn to use the requests library: GET and POST, query parameters, headers, status codes, timeouts and retries. Done when you can fetch and print data from a free public API with error handling.", "estMinutes": 180},
+        {"kind": "LESSON", "title": "Intro to pandas", "detail": "Complete the free pandas course on Kaggle Learn. Done when you can load, filter, group and sort a dataset confidently.", "estMinutes": 300, "resourceName": "Kaggle Learn", "resourceUrl": "https://www.kaggle.com/learn"},
+        {"kind": "EXERCISE", "title": "Weather or currency report", "detail": "Write a script that fetches data from a public API, stores daily results in a CSV and prints a weekly summary with pandas. Read any API key from an environment variable. Done when it runs unattended and handles network failures.", "estMinutes": 300}
+      ]
+    },
+    {
+      "title": "Writing Professional Python",
+      "summary": "Polish your code with type hints, linting, logging and packaging, and build a complete capstone tool.",
+      "level": 4,
+      "checks": [
+        "Can you add type hints and check them with a type checker?",
+        "Can you set up a linter and formatter and fix what they report?",
+        "Can you use logging instead of print with sensible levels?",
+        "Can you explain your project's structure and design decisions to another developer?"
+      ],
+      "items": [
+        {"kind": "LESSON", "title": "Type hints, linting and formatting", "detail": "Add type hints to one earlier project and run a type checker. Set up a linter and formatter. Done when the project passes both with no warnings.", "estMinutes": 180},
+        {"kind": "PRACTICE", "title": "Code review swap", "detail": "Share one of your projects with a peer or online community and ask for a review, or review your own code a week later using a checklist (naming, functions, errors, tests). Done when you have applied at least five improvements.", "estMinutes": 180},
+        {"kind": "PROJECT", "title": "Capstone: a real automation tool", "detail": "Build a tool that solves a real problem in your life or work (for example a report generator, a file backup tool or a data cleaner). Acceptance criteria: command-line interface with help text; configuration via file or environment; logging; type hints; at least 25 pytest tests passing; clear README with install and usage steps; handles bad input and network or file errors without crashing. Record evidence: push to a public Git repository and log the repo link plus a short screen recording of it working.", "estMinutes": 1800}
+      ]
+    }
+  ]
+}

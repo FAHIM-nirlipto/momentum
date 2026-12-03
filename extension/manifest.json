@@ -1,0 +1,12 @@
+{
+  "manifest_version": 3,
+  "name": "MOMENTUM Focus Guard",
+  "version": "0.1.0",
+  "description": "Blocks the websites on YOUR MOMENTUM distraction list during focus sessions and schedules. No browsing history is collected.",
+  "icons": { "16": "icons/icon-16.png", "48": "icons/icon-48.png", "128": "icons/icon-128.png" },
+  "action": { "default_popup": "popup.html", "default_title": "MOMENTUM Focus Guard" },
+  "background": { "service_worker": "background.js", "type": "module" },
+  "permissions": ["storage", "declarativeNetRequest", "alarms", "tabs", "idle"],
+  "host_permissions": ["http://*/*", "https://*/*"],
+  "web_accessible_resources": [{ "resources": ["blocked.html"], "matches": ["<all_urls>"] }]
+}

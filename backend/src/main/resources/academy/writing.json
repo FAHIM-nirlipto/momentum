@@ -1,0 +1,102 @@
+{
+  "code": "writing",
+  "title": "Clear and Effective Writing",
+  "summary": "Learn to write clearly for work and for readers you care about. You practise plain sentences, strong paragraphs, editing, technical and business documents and longer persuasive pieces, building a portfolio of real writing samples with feedback along the way.",
+  "category": "PROFESSIONAL",
+  "prerequisites": "None. Willingness to write a little every day and share drafts for feedback.",
+  "estHours": 100,
+  "modules": [
+    {
+      "title": "Writing Habit and Plain Sentences",
+      "summary": "Start a regular writing habit and learn to write short, clear, active sentences.",
+      "level": 1,
+      "checks": [
+        "Can you rewrite a long passive sentence into a short active one?",
+        "Can you cut a paragraph by a third without losing meaning?",
+        "Can you write for 15 minutes without stopping to edit?"
+      ],
+      "items": [
+        {"kind": "LESSON", "title": "Technical Writing One: words and sentences", "detail": "Work through the first units of Google's free Technical Writing One course on words, active voice and clear sentences. Done when you complete its exercises.", "estMinutes": 180, "resourceName": "Google Technical Writing Courses", "resourceUrl": "https://developers.google.com/tech-writing"},
+        {"kind": "PRACTICE", "title": "Daily 15-minute free writing", "detail": "For two weeks, write for 15 minutes a day on any topic without editing. Done when you have 14 entries logged.", "estMinutes": 210},
+        {"kind": "EXERCISE", "title": "Sentence surgery", "detail": "Collect ten wordy sentences from real documents or emails and rewrite each to be shorter and clearer. Done when each rewrite is at least 30 percent shorter.", "estMinutes": 90}
+      ]
+    },
+    {
+      "title": "Paragraphs, Structure and Audience",
+      "summary": "Organise ideas into clear paragraphs and documents shaped around what the reader needs.",
+      "level": 2,
+      "checks": [
+        "Can you write a paragraph that opens with its main point?",
+        "Can you describe your reader, what they already know and what they need before you write?",
+        "Can you outline a document before drafting it?",
+        "Can you use headings and lists to make a document easy to scan?"
+      ],
+      "items": [
+        {"kind": "LESSON", "title": "Paragraphs, lists and audience", "detail": "Finish the remaining units of Technical Writing One on lists, paragraphs, audience and document organisation. Done when you complete its exercises.", "estMinutes": 180, "resourceName": "Google Technical Writing Courses", "resourceUrl": "https://developers.google.com/tech-writing"},
+        {"kind": "EXERCISE", "title": "Reverse outline", "detail": "Take an article you wrote or admire and write a one-line summary of each paragraph. Look for gaps and repetition. Done when you can explain how the structure serves the reader.", "estMinutes": 90},
+        {"kind": "PROJECT", "title": "How-to guide", "detail": "Write a 600 to 1000 word how-to guide for a task you know well, aimed at a specific beginner. Ask one real beginner to follow it and note where they got stuck. Done when you revise it so they can complete the task without help.", "estMinutes": 300}
+      ]
+    },
+    {
+      "title": "Editing and Revision",
+      "summary": "Learn to revise in passes: structure first, then paragraphs, then sentences and words.",
+      "level": 2,
+      "checks": [
+        "Can you revise a draft in separate passes for structure, clarity and correctness?",
+        "Can you spot and fix vague words, jargon and unclear pronouns?",
+        "Can you give useful written feedback on someone else's draft?"
+      ],
+      "items": [
+        {"kind": "LESSON", "title": "Self-editing checklist", "detail": "Build your own editing checklist covering structure, paragraph openings, sentence length, active voice, jargon, consistency and typos. Done when the checklist fits on one page.", "estMinutes": 90},
+        {"kind": "EXERCISE", "title": "Three-pass revision", "detail": "Take your how-to guide and revise it in three separate passes using your checklist. Keep each version. Done when you can show the changes made in each pass.", "estMinutes": 180},
+        {"kind": "PRACTICE", "title": "Feedback exchange", "detail": "Exchange drafts with a writing partner or online writing group and give each other written feedback. Done when you have given and received feedback on at least two pieces.", "estMinutes": 180}
+      ]
+    },
+    {
+      "title": "Business and Technical Documents",
+      "summary": "Write the documents that keep work moving: emails, summaries, proposals, reports and technical docs.",
+      "level": 3,
+      "checks": [
+        "Can you write an executive summary that a busy reader can act on in one minute?",
+        "Can you write a proposal with problem, options, recommendation and cost?",
+        "Can you document a process or system so a new person can use it?",
+        "Can you adjust tone for a customer, a colleague and a senior leader?"
+      ],
+      "items": [
+        {"kind": "LESSON", "title": "Technical Writing Two", "detail": "Work through Google's Technical Writing Two course on self-editing, organising large documents and writing for different audiences. Done when you complete its exercises.", "estMinutes": 240, "resourceName": "Google Technical Writing Courses", "resourceUrl": "https://developers.google.com/tech-writing"},
+        {"kind": "EXERCISE", "title": "Summary practice", "detail": "Write one-paragraph executive summaries of three long documents or reports. Done when each summary states the conclusion, the key evidence and the action needed.", "estMinutes": 150},
+        {"kind": "PROJECT", "title": "Real proposal or report", "detail": "Write a two to four page proposal or report for a real situation at work, school or a community group. Get feedback from one intended reader. Done when you revise it and record what changed.", "estMinutes": 480}
+      ]
+    },
+    {
+      "title": "Persuasive and Long-Form Writing",
+      "summary": "Write longer pieces that argue a point, tell a story and keep readers engaged.",
+      "level": 3,
+      "checks": [
+        "Can you state a clear thesis and support it with evidence and examples?",
+        "Can you address the strongest counter-argument fairly?",
+        "Can you open a piece with a hook and close with a memorable ending?"
+      ],
+      "items": [
+        {"kind": "LESSON", "title": "Argument and narrative structure", "detail": "Study thesis statements, evidence, counter-arguments and story arcs. Analyse two essays you admire and note how they are built. Done when you have a written analysis of each.", "estMinutes": 180},
+        {"kind": "PRACTICE", "title": "Weekly short essays", "detail": "Write one 500-word opinion or reflection piece a week for four weeks. Revise each with your checklist. Done when you have four finished essays.", "estMinutes": 600},
+        {"kind": "EXERCISE", "title": "Steelman exercise", "detail": "For one of your essays, write the strongest possible version of the opposing view, then revise your essay to respond to it. Done when your essay acknowledges and answers the counter-argument.", "estMinutes": 120}
+      ]
+    },
+    {
+      "title": "Publishing and Capstone Portfolio",
+      "summary": "Polish your best work, publish it, and build a portfolio that shows your range.",
+      "level": 4,
+      "checks": [
+        "Can you take a piece from idea to published version on a deadline?",
+        "Can you choose your three strongest pieces and explain why they work?",
+        "Can you measure improvement by comparing early and recent writing samples?"
+      ],
+      "items": [
+        {"kind": "PRACTICE", "title": "Before and after comparison", "detail": "Compare your first free-writing entries and early guide with your recent work. List five concrete improvements and two areas still to work on. Done when the comparison is written down.", "estMinutes": 90},
+        {"kind": "EXERCISE", "title": "Edit under time pressure", "detail": "Take a 1000-word draft and cut it to 600 words in 45 minutes without losing the main points. Done when the shorter version reads better to a reviewer.", "estMinutes": 60},
+        {"kind": "PROJECT", "title": "Capstone: published long-form piece and portfolio", "detail": "Write and publish an original piece of 1500 to 2500 words (an article, guide or essay) on a blog, company wiki or publication. Acceptance criteria: a written reader profile and outline; at least three revision passes kept as versions; feedback from at least two readers incorporated; clear thesis or purpose stated in the first paragraph; headings and structure suited to scanning; no spelling or grammar errors on a final check. Also assemble a portfolio of your best three to five pieces from this track. Record evidence: log the published link, the portfolio and your revision notes in Momentum.", "estMinutes": 900}
+      ]
+    }
+  ]
+}

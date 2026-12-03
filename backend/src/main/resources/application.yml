@@ -1,0 +1,119 @@
+server:
+  port: ${PORT:8096}
+  shutdown: graceful
+  error:
+    include-message: never
+    include-stacktrace: never
+
+# Profiles:
+#   dev  (default) - local PostgreSQL (scripts/pg-local.ps1 or docker compose) + demo accounts + dev JWT secret
+#   prod           - every secret comes from the environment (SecretsGuard refuses to start otherwise)
+spring:
+  profiles:
+    default: dev
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5434}/${DB_NAME:momentum}}
+    username: ${DB_USERNAME:momentum}
+    password: ${DB_PASSWORD:momentum_local}
+  application:
+    name: momentum
+  autoconfigure:
+    exclude: org.springframework.boot.autoconfigure.security.servlet.UserDetailsServiceAutoConfiguration
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: none
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: UTC
+          batch_size: 50
+        order_inserts: true
+        order_updates: true
+        default_batch_fetch_size: 50
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+    validate-on-migrate: true
+  jackson:
+    default-property-inclusion: always
+    serialization:
+      write-dates-as-timestamps: false
+    deserialization:
+      fail-on-unknown-properties: false
+  task:
+    scheduling:
+      pool:
+        size: 4
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      show-details: never
+
+info:
+  app:
+    name: MOMENTUM
+    api-version: v1
+
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+
+logging:
+  pattern:
+    level: "%5p [user=%X{userId:-anon} req=%X{requestId:-}]"
+  level:
+    root: INFO
+    org.hibernate.SQL: WARN
+    org.hibernate.orm.incubating: ERROR
+
+app:
+  # White-label product name (also VITE_APP_NAME in the frontend).
+  name: ${APP_NAME:MOMENTUM}
+  # Secrets MUST come from the environment outside the dev/test profiles (SecretsGuard refuses to start otherwise).
+  jwt:
+    secret: ${JWT_SECRET:}
+    access-token-ttl: PT15M
+    issuer: momentum
+  refresh:
+    ttl: P30D
+    cookie-name: mo_refresh
+    cookie-path: /api/v1/auth
+  cookie-secure: ${COOKIE_SECURE:false}
+  frontend-url: ${FRONTEND_URL:http://localhost:5181}
+  cors:
+    allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:5181}
+    allowed-origin-patterns: ${CORS_ALLOWED_ORIGIN_PATTERNS:chrome-extension://*}
+  rate-limit:
+    enabled: true
+    limits:
+      login: 10
+      register: 5
+      forgot-password: 3
+      refresh: 30
+      coach-chat: 20
+  push:
+    # Web Push (VAPID). Generate with: npx web-push generate-vapid-keys. Empty = push disabled, in-app still works.
+    vapid-public-key: ${VAPID_PUBLIC_KEY:}
+    vapid-private-key: ${VAPID_PRIVATE_KEY:}
+    subject: ${VAPID_SUBJECT:mailto:admin@momentum.local}
+  scheduler:
+    # Reminder engine. Duplicates are prevented by NOTIFICATIONS.DEDUPE_KEY, so running it on several nodes is safe.
+    enabled: ${SCHEDULER_ENABLED:true}
+    reminder-interval-ms: 60000
+  seed:
+    enabled: false
+  ai:
+    # OFF (rules-based coach, no model) | OLLAMA | OPENAI_COMPATIBLE. Core features never depend on AI.
+    provider: ${AI_PROVIDER:OFF}
+    base-url: ${AI_BASE_URL:http://localhost:11434}
+    model: ${AI_MODEL:llama3.1:8b}
+    api-key: ${AI_API_KEY:}
+    timeout-seconds: ${AI_TIMEOUT_SECONDS:60}

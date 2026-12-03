@@ -1,0 +1,103 @@
+{
+  "code": "cloud-engineering",
+  "title": "Cloud Engineering",
+  "summary": "Learn to design, build and operate applications on a public cloud. The track covers cloud concepts, identity and networking, compute and storage, managed databases, infrastructure as code, containers, cost control and reliability, and ends with a fully automated cloud deployment you can tear down and rebuild.",
+  "category": "CLOUD",
+  "prerequisites": "Basic Linux command line and networking knowledge. Able to read simple code or scripts. A cloud free-tier account; set a billing alert before you start.",
+  "estHours": 200,
+  "modules": [
+    {
+      "title": "Cloud Concepts and Account Safety",
+      "summary": "Understand what the cloud is, the shared responsibility model, regions and pricing, and set up an account safely.",
+      "level": 1,
+      "checks": [
+        "Can you explain IaaS, PaaS and SaaS with one example each?",
+        "Can you explain the shared responsibility model?",
+        "Can you set up multi-factor authentication, a non-root admin user and a billing alert?"
+      ],
+      "items": [
+        {"kind": "LESSON", "title": "Cloud fundamentals learning path", "detail": "Pick one provider (AWS, Azure or Google Cloud) and complete its free introductory fundamentals material. Done when you can explain regions, availability zones and pricing models.", "estMinutes": 480, "resourceName": "AWS Getting Started", "resourceUrl": "https://aws.amazon.com/getting-started/"},
+        {"kind": "EXERCISE", "title": "Secure your account", "detail": "Enable MFA on the root account, create an admin user or role for daily use, and set a monthly budget alert at a low amount. Done when you receive a test alert or see the budget configured.", "estMinutes": 90},
+        {"kind": "PRACTICE", "title": "Cost estimation drill", "detail": "Use the provider's pricing calculator to estimate the monthly cost of a small web app with one VM, a managed database and storage. Done when you write down the three biggest cost drivers.", "estMinutes": 90}
+      ]
+    },
+    {
+      "title": "Identity, Networking and Compute",
+      "summary": "Control access with identity policies, build a virtual network, and run virtual machines securely.",
+      "level": 2,
+      "checks": [
+        "Can you write a least-privilege access policy for a specific task?",
+        "Can you design a virtual network with public and private subnets?",
+        "Can you launch a VM, connect to it securely and restrict inbound traffic?",
+        "Can you explain security groups or firewall rules versus network ACLs?"
+      ],
+      "items": [
+        {"kind": "EXERCISE", "title": "Identity and access management hands-on", "detail": "Learn users, groups, roles and policies on your chosen provider, then practise them. Done when you can grant read-only access to one storage bucket and prove other access is denied.", "estMinutes": 300},
+        {"kind": "LESSON", "title": "Virtual networks", "detail": "Learn VPC or VNet design, subnets, route tables, internet and NAT gateways. Done when you can draw a two-tier network diagram from memory.", "estMinutes": 300},
+        {"kind": "PROJECT", "title": "Two-tier web app by hand", "detail": "Using the console, build a network with a public web server and a private database server. Only the web server may be reached from the internet. Done when you verify access rules and then delete everything to avoid costs.", "estMinutes": 480}
+      ]
+    },
+    {
+      "title": "Storage, Databases and Serverless",
+      "summary": "Use object storage, managed databases and serverless functions, and understand when each fits.",
+      "level": 2,
+      "checks": [
+        "Can you host a static website from object storage behind HTTPS?",
+        "Can you create a managed database with backups and private access only?",
+        "Can you build a serverless function triggered by an HTTP request or file upload?"
+      ],
+      "items": [
+        {"kind": "LESSON", "title": "Object storage and static hosting", "detail": "Learn buckets, access policies, versioning and lifecycle rules. Done when you host a static site and can explain why the bucket should not be fully public for write access.", "estMinutes": 240},
+        {"kind": "EXERCISE", "title": "Serverless thumbnail or form handler", "detail": "Build a serverless function that responds to a file upload or HTTP form post and writes a result to storage or a database. Done when it works end to end and logs each invocation.", "estMinutes": 360},
+        {"kind": "LESSON", "title": "Managed databases", "detail": "Create a managed relational database with automated backups, restore it to a point in time, and connect only from a private subnet. Done when the restore works.", "estMinutes": 300}
+      ]
+    },
+    {
+      "title": "Infrastructure as Code",
+      "summary": "Describe infrastructure in code with Terraform so environments are reproducible and reviewable.",
+      "level": 3,
+      "checks": [
+        "Can you explain Terraform state, plan and apply?",
+        "Can you write reusable modules with variables and outputs?",
+        "Can you store state remotely with locking?",
+        "Can you destroy and recreate an environment from code alone?"
+      ],
+      "items": [
+        {"kind": "LESSON", "title": "Terraform tutorials", "detail": "Complete the getting started tutorials for your provider on HashiCorp Developer. Done when you can create, change and destroy resources from code.", "estMinutes": 480, "resourceName": "Terraform Tutorials (HashiCorp)", "resourceUrl": "https://developer.hashicorp.com/terraform/tutorials"},
+        {"kind": "EXERCISE", "title": "Rebuild the two-tier app in Terraform", "detail": "Recreate your two-tier network and servers with Terraform using variables and at least one module. Done when terraform destroy followed by apply gives a working environment.", "estMinutes": 600},
+        {"kind": "PROJECT", "title": "Multi-environment setup", "detail": "Create dev and prod environments from the same modules with different variables and remote state. Done when changing one environment does not affect the other.", "estMinutes": 480}
+      ]
+    },
+    {
+      "title": "Containers and Orchestration in the Cloud",
+      "summary": "Package apps as containers and run them on a managed container service or Kubernetes.",
+      "level": 3,
+      "checks": [
+        "Can you build a container image and push it to a cloud registry?",
+        "Can you deploy a container with environment configuration and secrets?",
+        "Can you explain Kubernetes pods, deployments and services?"
+      ],
+      "items": [
+        {"kind": "LESSON", "title": "Docker fundamentals", "detail": "Follow the Docker getting started guide and containerise a small web app. Done when it runs locally from your own image.", "estMinutes": 300, "resourceName": "Docker Get Started", "resourceUrl": "https://docs.docker.com/get-started/"},
+        {"kind": "LESSON", "title": "Kubernetes basics", "detail": "Complete the Kubernetes basics tutorials. Done when you can deploy, scale and update an app and explain each object you created.", "estMinutes": 360, "resourceName": "Kubernetes Tutorials", "resourceUrl": "https://kubernetes.io/docs/tutorials/"},
+        {"kind": "EXERCISE", "title": "Deploy a container to the cloud", "detail": "Push your image to a cloud registry and run it on a managed container service, with secrets from the provider's secret store. Done when the app is reachable over HTTPS.", "estMinutes": 480}
+      ]
+    },
+    {
+      "title": "Reliability, Monitoring, Security and Cost",
+      "summary": "Operate cloud workloads well: monitoring and alerts, high availability, backups, security posture and cost optimisation.",
+      "level": 4,
+      "checks": [
+        "Can you set up an alert that notifies you when your app's error rate rises?",
+        "Can you design a deployment that survives the loss of one availability zone?",
+        "Can you find and fix overly broad permissions in an account?",
+        "Can you reduce the monthly cost of an architecture without hurting reliability?"
+      ],
+      "items": [
+        {"kind": "LESSON", "title": "Well-architected principles", "detail": "Read your provider's architecture framework pillars (operational excellence, security, reliability, performance, cost). Done when you can review a design against each pillar.", "estMinutes": 300},
+        {"kind": "PRACTICE", "title": "Monitoring and alerting", "detail": "Add dashboards, log queries and alerts for your deployed container app. Trigger an alert deliberately. Done when the alert reaches you and you can find the cause in logs.", "estMinutes": 300},
+        {"kind": "PROJECT", "title": "Capstone: automated, resilient cloud deployment", "detail": "Deploy an application entirely from code. Acceptance criteria: all infrastructure in Terraform with remote state; network with public and private subnets; app runs in at least two availability zones behind a load balancer; managed database with automated backups and a tested restore; secrets in a secret manager; least-privilege identities; CI pipeline that plans and applies changes; dashboards and at least two alerts; documented monthly cost estimate; full teardown and rebuild demonstrated. Record evidence: log the repo link, architecture diagram and a recording of the rebuild in Momentum, then tear down to avoid charges.", "estMinutes": 2400}
+      ]
+    }
+  ]
+}

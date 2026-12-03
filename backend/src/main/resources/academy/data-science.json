@@ -1,0 +1,102 @@
+{
+  "code": "data-science",
+  "title": "Data Science and Analytics",
+  "summary": "Learn to turn raw data into clear answers. You practise SQL and Python for analysis, clean messy data, apply statistics properly, visualise findings, build simple predictive models and communicate results to people who make decisions.",
+  "category": "DATA",
+  "prerequisites": "Basic Python or willingness to learn it alongside. High-school maths.",
+  "estHours": 220,
+  "modules": [
+    {
+      "title": "Data Thinking and Spreadsheet-Level Analysis",
+      "summary": "Learn to ask good questions of data, understand data types and summaries, and do quick analysis before writing code.",
+      "level": 1,
+      "checks": [
+        "Can you turn a vague business question into a specific, measurable question?",
+        "Can you explain mean, median, spread and outliers with a real example?",
+        "Can you spot at least three data quality problems in an unfamiliar table?"
+      ],
+      "items": [
+        {"kind": "LESSON", "title": "Descriptive statistics refresher", "detail": "Review averages, spread, distributions and percentiles using Khan Academy statistics units. Done when you can compute and interpret them for a small dataset by hand.", "estMinutes": 360, "resourceName": "Khan Academy Math", "resourceUrl": "https://www.khanacademy.org/math"},
+        {"kind": "EXERCISE", "title": "Question framing practice", "detail": "Take five vague questions (for example 'are customers happy?') and rewrite each as a measurable question with the data you would need. Done when each has a metric, a time frame and a data source.", "estMinutes": 120},
+        {"kind": "PRACTICE", "title": "Explore a public dataset in a spreadsheet", "detail": "Download a small public dataset, sort, filter and build pivot summaries to answer three questions. Done when you write a short paragraph per answer.", "estMinutes": 180}
+      ]
+    },
+    {
+      "title": "SQL for Analysis",
+      "summary": "Query data with SQL: filtering, joining, aggregating and window functions.",
+      "level": 2,
+      "checks": [
+        "Can you write joins across three tables and explain the result row count?",
+        "Can you use GROUP BY with HAVING to answer a summary question?",
+        "Can you use a window function to compute a running total or rank?",
+        "Can you find duplicates and missing values with SQL?"
+      ],
+      "items": [
+        {"kind": "LESSON", "title": "SQL fundamentals", "detail": "Work through the PostgreSQL tutorial and the Kaggle Learn SQL courses. Done when you can write joins and aggregates without reference.", "estMinutes": 480, "resourceName": "PostgreSQL Tutorial", "resourceUrl": "https://www.postgresql.org/docs/current/tutorial.html"},
+        {"kind": "EXERCISE", "title": "Forty analysis queries", "detail": "Load a sample sales or public dataset and write 40 queries of increasing difficulty, including window functions and subqueries. Done when each query has a comment stating the question it answers.", "estMinutes": 600},
+        {"kind": "PROJECT", "title": "SQL business report", "detail": "Answer five business questions on a dataset purely with SQL and present the results in a short written report. Done when each answer includes the query, the result and one sentence of interpretation.", "estMinutes": 480}
+      ]
+    },
+    {
+      "title": "Python for Data: pandas and Cleaning",
+      "summary": "Load, clean, reshape and combine data with pandas in Jupyter notebooks.",
+      "level": 2,
+      "checks": [
+        "Can you load a CSV, inspect types and fix incorrect ones?",
+        "Can you handle missing values and explain the choice you made?",
+        "Can you merge two datasets and verify the merge did not duplicate rows?"
+      ],
+      "items": [
+        {"kind": "LESSON", "title": "pandas and data cleaning courses", "detail": "Complete the Kaggle Learn pandas and data cleaning courses. Done when you finish every exercise in both.", "estMinutes": 480, "resourceName": "Kaggle Learn", "resourceUrl": "https://www.kaggle.com/learn"},
+        {"kind": "EXERCISE", "title": "Clean a messy dataset", "detail": "Find a messy public dataset. Fix types, standardise categories, handle missing values and duplicates, and document every step. Done when a reader can follow your notebook from raw to clean.", "estMinutes": 480},
+        {"kind": "PRACTICE", "title": "Reshape and aggregate", "detail": "Practise groupby, pivot_table, melt and merge on two related datasets. Done when you produce three summary tables that answer specific questions.", "estMinutes": 240}
+      ]
+    },
+    {
+      "title": "Statistics and Experimentation",
+      "summary": "Use sampling, confidence intervals, hypothesis tests and A/B testing correctly, and avoid common traps.",
+      "level": 3,
+      "checks": [
+        "Can you explain a p-value and a confidence interval without misinterpreting them?",
+        "Can you design an A/B test with a sample size estimate?",
+        "Can you explain why correlation does not imply causation with a concrete example?",
+        "Can you detect when a result might be due to multiple comparisons?"
+      ],
+      "items": [
+        {"kind": "LESSON", "title": "Inferential statistics", "detail": "Study sampling distributions, confidence intervals and hypothesis testing (Khan Academy and OpenStax Introductory Statistics are good free sources). Done when you can run and interpret a t-test and a chi-square test.", "estMinutes": 600, "resourceName": "OpenStax Math", "resourceUrl": "https://openstax.org/subjects/math"},
+        {"kind": "EXERCISE", "title": "Simulate statistics", "detail": "Use Python to simulate coin flips and sampling to see the central limit theorem and the false positive rate of repeated tests. Done when your plots match the theory.", "estMinutes": 300},
+        {"kind": "PROJECT", "title": "Analyse an A/B test", "detail": "Use a public A/B test dataset or generate one. State hypotheses, check assumptions, compute effect size with confidence intervals and write a recommendation. Done when the report states limitations honestly.", "estMinutes": 480}
+      ]
+    },
+    {
+      "title": "Visualisation and Storytelling",
+      "summary": "Choose the right chart, design clear visuals and present findings to non-technical audiences.",
+      "level": 3,
+      "checks": [
+        "Can you choose an appropriate chart type for comparison, trend, distribution and relationship?",
+        "Can you remove clutter from a chart so the key message is obvious?",
+        "Can you present an analysis in five minutes with a clear recommendation?"
+      ],
+      "items": [
+        {"kind": "LESSON", "title": "Data visualisation course", "detail": "Complete the Kaggle Learn data visualisation course and practise with matplotlib or seaborn. Done when you can produce each chart type on demand.", "estMinutes": 300, "resourceName": "Kaggle Learn", "resourceUrl": "https://www.kaggle.com/learn"},
+        {"kind": "EXERCISE", "title": "Chart makeover", "detail": "Find three poor charts and redesign each to communicate one clear message. Done when you write a before/after note explaining your changes.", "estMinutes": 240},
+        {"kind": "PRACTICE", "title": "Five-minute findings talk", "detail": "Record a five-minute presentation of your A/B test or SQL report for a non-technical listener. Watch it back and note three improvements. Done when you re-record with those improvements.", "estMinutes": 180}
+      ]
+    },
+    {
+      "title": "Predictive Modelling and Capstone",
+      "summary": "Build and evaluate simple predictive models, then deliver an end-to-end analysis project.",
+      "level": 4,
+      "checks": [
+        "Can you build a regression or classification model with a proper train/test split?",
+        "Can you choose and explain an evaluation metric that fits the business goal?",
+        "Can you deliver an analysis that someone else can reproduce?"
+      ],
+      "items": [
+        {"kind": "LESSON", "title": "Machine learning with scikit-learn", "detail": "Work through the scikit-learn tutorials and the Kaggle introductory machine learning course. Done when you can train, validate and compare two models.", "estMinutes": 480, "resourceName": "scikit-learn tutorials", "resourceUrl": "https://scikit-learn.org/stable/tutorial/index.html"},
+        {"kind": "EXERCISE", "title": "Predict and explain", "detail": "Build a model on a tabular dataset and explain which features matter most and why. Done when you include a simple baseline comparison.", "estMinutes": 480},
+        {"kind": "PROJECT", "title": "Capstone: end-to-end analysis", "detail": "Pick a real question with public data. Acceptance criteria: question and success measure stated up front; data source and licence cited; documented cleaning steps; at least one SQL and one pandas stage; a statistical test or predictive model with honest evaluation; at least four clear charts; a two-page written summary with a recommendation and limitations; a reproducible notebook or repository. Record evidence: log the repo or notebook link and the written summary in Momentum.", "estMinutes": 2400}
+      ]
+    }
+  ]
+}

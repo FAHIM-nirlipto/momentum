@@ -1,0 +1,102 @@
+{
+  "code": "database-administration",
+  "title": "Database Administration",
+  "summary": "Learn to install, secure, tune, back up and recover relational databases. Using PostgreSQL as the main practice platform (the ideas carry over to Oracle, SQL Server and MySQL), you progress from SQL and architecture to performance tuning, high availability and automation, and finish by running a database you can prove is recoverable.",
+  "category": "DATA",
+  "prerequisites": "Basic SQL (SELECT, INSERT, UPDATE, DELETE) and comfort with a command line.",
+  "estHours": 200,
+  "modules": [
+    {
+      "title": "Installation, Architecture and Core SQL",
+      "summary": "Install a database server, understand its process and storage architecture, and strengthen your SQL.",
+      "level": 1,
+      "checks": [
+        "Can you install PostgreSQL, start and stop it, and connect with a command-line client?",
+        "Can you explain how the server stores data in files and what the write-ahead log is for?",
+        "Can you write joins, aggregates and subqueries confidently?"
+      ],
+      "items": [
+        {"kind": "LESSON", "title": "PostgreSQL tutorial", "detail": "Install PostgreSQL and complete the official tutorial. Done when you can create a database, tables and run joins and transactions from psql.", "estMinutes": 360, "resourceName": "PostgreSQL Tutorial", "resourceUrl": "https://www.postgresql.org/docs/current/tutorial.html"},
+        {"kind": "READING", "title": "Server architecture", "detail": "Read the documentation chapters on server processes, the data directory layout and the write-ahead log. Done when you can sketch the architecture and explain what happens on COMMIT.", "estMinutes": 240},
+        {"kind": "EXERCISE", "title": "Build a practice schema", "detail": "Create a realistic schema (customers, orders, products, payments) and generate at least 500,000 rows of test data. Done when you can query it and know the size of each table.", "estMinutes": 240}
+      ]
+    },
+    {
+      "title": "Users, Security and Configuration",
+      "summary": "Manage roles and privileges, secure connections and tune basic configuration.",
+      "level": 2,
+      "checks": [
+        "Can you create roles with least-privilege access to specific schemas and tables?",
+        "Can you restrict which hosts may connect and require encrypted connections?",
+        "Can you change a configuration parameter and know whether it needs a reload or a restart?",
+        "Can you audit who has access to sensitive data?"
+      ],
+      "items": [
+        {"kind": "LESSON", "title": "Roles, privileges and authentication", "detail": "Study roles, GRANT and REVOKE, default privileges and client authentication configuration. Done when you can explain each line of your authentication config file.", "estMinutes": 300},
+        {"kind": "EXERCISE", "title": "Least-privilege setup", "detail": "Create an application role (read/write on one schema), a read-only reporting role and an admin role. Test that each can do only what it should. Done when you have a test script showing allowed and denied actions.", "estMinutes": 240},
+        {"kind": "PROJECT", "title": "Secure baseline", "detail": "Write and apply a security baseline for your server: encrypted connections, restricted hosts, strong passwords, no superuser for apps, logging of connections and privilege changes. Done when a checklist documents each item with proof.", "estMinutes": 360}
+      ]
+    },
+    {
+      "title": "Backup, Restore and Recovery",
+      "summary": "Design backup strategies, perform logical and physical backups, and practise point-in-time recovery until it is routine.",
+      "level": 3,
+      "checks": [
+        "Can you explain the difference between logical and physical backups and when to use each?",
+        "Can you restore a database to a specific point in time?",
+        "Can you state the recovery point and recovery time objectives your setup meets?"
+      ],
+      "items": [
+        {"kind": "LESSON", "title": "Backup and restore documentation", "detail": "Read the official chapters on SQL dumps, file-system level backup and continuous archiving with point-in-time recovery. Done when you can compare the three approaches in a table.", "estMinutes": 300},
+        {"kind": "EXERCISE", "title": "Point-in-time recovery drill", "detail": "Enable WAL archiving, take a base backup, make changes, accidentally drop a table, then recover to the moment just before the drop. Done when the table is back with no data loss beyond your target.", "estMinutes": 360},
+        {"kind": "PRACTICE", "title": "Monthly restore test", "detail": "Write a script that restores your latest backup to a separate instance and runs a row-count check. Run it on a schedule. Done when you have three successful logged runs.", "estMinutes": 240}
+      ]
+    },
+    {
+      "title": "Performance Tuning",
+      "summary": "Find and fix slow queries, design indexes, maintain statistics and tune memory settings.",
+      "level": 3,
+      "checks": [
+        "Can you read an execution plan and explain why the planner chose it?",
+        "Can you design an index that speeds up a slow query and justify its cost?",
+        "Can you explain vacuum and bloat and how to monitor them?",
+        "Can you identify the top resource-consuming queries on a server?"
+      ],
+      "items": [
+        {"kind": "LESSON", "title": "Query plans and indexing", "detail": "Study EXPLAIN and EXPLAIN ANALYZE output, index types (B-tree, hash, GIN, partial, covering) and statistics. Done when you can predict a plan before running it for simple queries.", "estMinutes": 360},
+        {"kind": "EXERCISE", "title": "Tune ten slow queries", "detail": "Write ten slow queries against your practice schema, then improve each with indexes, rewrites or statistics. Done when each has before and after timings and plans saved.", "estMinutes": 480},
+        {"kind": "PROJECT", "title": "Performance report", "detail": "Enable query statistics collection, run a simulated workload, identify the top five costly queries and fix them. Done when a written report shows impact and any trade-offs (for example slower writes).", "estMinutes": 480}
+      ]
+    },
+    {
+      "title": "High Availability, Replication and Monitoring",
+      "summary": "Set up replication, plan failover, and monitor health and capacity.",
+      "level": 4,
+      "checks": [
+        "Can you configure streaming replication and verify the replica is in sync?",
+        "Can you perform a planned failover and switch applications to the new primary?",
+        "Can you set alerts for replication lag, disk space and connection saturation?"
+      ],
+      "items": [
+        {"kind": "LESSON", "title": "Replication and failover", "detail": "Read the official chapter on high availability and replication. Done when you can explain synchronous versus asynchronous replication and their trade-offs.", "estMinutes": 300},
+        {"kind": "EXERCISE", "title": "Build a primary and replica", "detail": "Set up streaming replication between two instances, load data, check lag, then promote the replica. Done when the old primary is rebuilt as a new replica.", "estMinutes": 480},
+        {"kind": "PRACTICE", "title": "Monitoring dashboard", "detail": "Collect key metrics (connections, transactions per second, cache hit ratio, replication lag, disk usage) and create alerts. Done when an artificial problem triggers an alert.", "estMinutes": 300}
+      ]
+    },
+    {
+      "title": "Automation and Capstone",
+      "summary": "Automate routine DBA work and prove you can run a database safely end to end.",
+      "level": 4,
+      "checks": [
+        "Can you automate backups, restore tests and maintenance with scripts and schedules?",
+        "Can you apply a schema migration with zero or minimal downtime?",
+        "Can you write a runbook that another DBA could follow during an outage?"
+      ],
+      "items": [
+        {"kind": "EXERCISE", "title": "Safe schema migrations", "detail": "Practise adding a column, adding an index concurrently and renaming a column in a way that does not block a running application. Done when you document the safe pattern for each.", "estMinutes": 300},
+        {"kind": "PRACTICE", "title": "Write runbooks", "detail": "Write runbooks for: disk full, replica lag, accidental data deletion and a failed upgrade. Test one by following it exactly. Done when each runbook has clear steps and verification checks.", "estMinutes": 300},
+        {"kind": "PROJECT", "title": "Capstone: operate a production-like database", "detail": "Run a production-like PostgreSQL setup. Acceptance criteria: primary and replica with monitored lag; least-privilege roles and encrypted connections; automated base backups with WAL archiving; a scheduled restore test with logged results; demonstrated point-in-time recovery; a performance report for a simulated workload; alerts for at least four conditions; runbooks for four incidents; a planned failover performed and documented. Record evidence: log the scripts repository, the recovery and failover recordings or step logs, and the performance report in Momentum.", "estMinutes": 2400}
+      ]
+    }
+  ]
+}

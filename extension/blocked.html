@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Paused by MOMENTUM</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body class="blocked">
+  <main>
+    <img src="icons/icon-128.png" alt="" width="64" height="64" />
+    <h1>This site is on your focus list</h1>
+    <p id="site" class="site"></p>
+    <p id="intention" class="intention"></p>
+    <h2>What pulled you here?</h2>
+    <div class="chips" id="chips"></div>
+    <p id="thanks" class="hint" hidden>Noted. Awareness is the first step - take a breath and go back to what matters.</p>
+    <div class="actions">
+      <button id="back" class="primary">Back to what matters</button>
+      <button id="need">I really need this site</button>
+    </div>
+    <form id="override" hidden>
+      <label>Why do you need it now?<input id="reason" required minlength="3" maxlength="300" placeholder="e.g. a work message I must answer" /></label>
+      <label>For how long?
+        <select id="minutes"><option value="5">5 minutes</option><option value="10" selected>10 minutes</option><option value="20">20 minutes</option></select>
+      </label>
+      <button type="submit">Allow temporarily</button>
+      <p id="error" class="warn" hidden></p>
+    </form>
+  </main>
+  <script type="module" src="blocked.js"></script>
+</body>
+</html>

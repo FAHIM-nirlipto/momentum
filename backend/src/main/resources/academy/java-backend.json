@@ -1,0 +1,110 @@
+{
+  "code": "java-backend",
+  "title": "Java Backend Development",
+  "summary": "Learn to build reliable server-side applications with Java and Spring Boot. You start with the core language, move through collections, testing and databases, then build REST APIs with Spring Boot, secure them, and finish by shipping a production-style service with tests, persistence and deployment.",
+  "category": "PROGRAMMING",
+  "prerequisites": "Comfort using a computer and a text editor. Some exposure to any programming language helps but is not required.",
+  "estHours": 220,
+  "modules": [
+    {
+      "title": "Java Language Fundamentals",
+      "summary": "Set up a JDK and an IDE, then learn variables, types, control flow, methods, classes and objects until you can write small console programs on your own.",
+      "level": 1,
+      "checks": [
+        "Can you install a JDK and compile and run a Java program from the command line?",
+        "Can you explain the difference between primitive types and reference types with an example?",
+        "Can you write a class with fields, a constructor and methods without looking anything up?",
+        "Can you use if, switch, for and while loops to solve a small problem like FizzBuzz?"
+      ],
+      "items": [
+        {"kind": "LESSON", "title": "Install a JDK and write Hello World", "detail": "Install a current LTS JDK and an IDE (IntelliJ IDEA Community or VS Code with Java extensions). Compile and run Hello World both from the IDE and with javac/java on the command line. Done when both ways work.", "estMinutes": 60, "resourceName": "The Java Tutorials (Oracle)", "resourceUrl": "https://docs.oracle.com/javase/tutorial/"},
+        {"kind": "READING", "title": "Language basics: variables, operators, control flow", "detail": "Work through the language basics section of the Oracle tutorial. Type every example yourself rather than copying it. Done when you can explain each construct in your own words.", "estMinutes": 240, "resourceName": "The Java Tutorials (Oracle)", "resourceUrl": "https://docs.oracle.com/javase/tutorial/"},
+        {"kind": "EXERCISE", "title": "Ten small console programs", "detail": "Write ten small programs: FizzBuzz, temperature converter, prime checker, reverse a string, sum of digits, guess-the-number, multiplication table, largest of three, leap year check, simple calculator. Done when all ten compile and give correct output for at least three inputs each.", "estMinutes": 360},
+        {"kind": "LESSON", "title": "Classes, objects and encapsulation", "detail": "Learn how to define classes, constructors, private fields with getters, static versus instance members, and toString/equals/hashCode. Done when you can model a BankAccount class with deposit and withdraw rules.", "estMinutes": 180}
+      ]
+    },
+    {
+      "title": "Object-Oriented Design, Collections and Exceptions",
+      "summary": "Use inheritance, interfaces and polymorphism, master the core collections (List, Set, Map), handle errors with exceptions, and get comfortable with generics, lambdas and streams.",
+      "level": 2,
+      "checks": [
+        "Can you explain when to use an interface versus an abstract class?",
+        "Can you choose between ArrayList, HashSet and HashMap for a given problem and justify the choice?",
+        "Can you write a stream pipeline that filters, maps and groups a list of objects?",
+        "Can you write code that throws, catches and rethrows checked and unchecked exceptions correctly?"
+      ],
+      "items": [
+        {"kind": "LESSON", "title": "Inheritance, interfaces and polymorphism", "detail": "Study how interfaces define contracts and how polymorphism lets code depend on abstractions. Model a Shape hierarchy with area and perimeter methods. Done when a list of mixed shapes prints correct values.", "estMinutes": 180},
+        {"kind": "LESSON", "title": "Collections framework and generics", "detail": "Learn List, Set, Map, Queue and their main implementations, plus generic type parameters. Note the time complexity of common operations. Done when you can write a short cheat sheet from memory.", "estMinutes": 240, "resourceName": "The Java Tutorials: Collections (Oracle)", "resourceUrl": "https://docs.oracle.com/javase/tutorial/collections/"},
+        {"kind": "EXERCISE", "title": "Streams and lambdas drills", "detail": "Given a list of 50 Employee records (name, department, salary, joinDate), write stream queries for: average salary per department, top 3 earners, employees who joined in the last year, names joined by comma. Done when every query returns the correct result.", "estMinutes": 240},
+        {"kind": "PROJECT", "title": "Library management console app", "detail": "Build a console app that manages books and members: add/search/borrow/return, prevent borrowing unavailable books, and save data to a file between runs. Use interfaces, collections and custom exceptions. Done when all features work and invalid actions show a clear error message.", "estMinutes": 720}
+      ]
+    },
+    {
+      "title": "Tooling, Testing and Version Control",
+      "summary": "Work like a professional: manage builds with Maven or Gradle, write unit tests with JUnit 5, and track your code with Git.",
+      "level": 2,
+      "checks": [
+        "Can you create a Maven or Gradle project, add a dependency and run the build from the command line?",
+        "Can you write JUnit 5 tests that cover normal cases, edge cases and expected exceptions?",
+        "Can you create a branch, commit, merge and resolve a simple conflict in Git?"
+      ],
+      "items": [
+        {"kind": "LESSON", "title": "Git fundamentals", "detail": "Read the first three chapters of Pro Git. Practise init, add, commit, branch, merge, log and diff on a scratch repository. Done when you can resolve a merge conflict you created on purpose.", "estMinutes": 240, "resourceName": "Pro Git book", "resourceUrl": "https://git-scm.com/book/en/v2"},
+        {"kind": "LESSON", "title": "Build tools: Maven or Gradle", "detail": "Learn the standard project layout, dependency declarations, and the main lifecycle commands (compile, test, package). Convert your library app into a Maven or Gradle project. Done when it builds and runs from a single command.", "estMinutes": 180},
+        {"kind": "EXERCISE", "title": "Unit test your library app", "detail": "Write JUnit 5 tests for the borrowing rules, search and persistence of your library app. Aim for meaningful coverage of business rules, including failure paths. Done when the test suite passes and catches a bug you introduce deliberately.", "estMinutes": 300, "resourceName": "JUnit 5 User Guide", "resourceUrl": "https://junit.org/junit5/docs/current/user-guide/"}
+      ]
+    },
+    {
+      "title": "Databases, SQL and JDBC",
+      "summary": "Learn relational modelling and SQL, then connect Java to a database with JDBC so your data survives restarts.",
+      "level": 3,
+      "checks": [
+        "Can you design a normalised schema with primary and foreign keys for a small domain?",
+        "Can you write SELECT queries with JOIN, GROUP BY and HAVING without help?",
+        "Can you use a PreparedStatement and explain why it prevents SQL injection?",
+        "Can you wrap several statements in a transaction and roll back on failure?"
+      ],
+      "items": [
+        {"kind": "LESSON", "title": "SQL essentials with PostgreSQL", "detail": "Install PostgreSQL and work through the official tutorial: creating tables, inserting, querying, joins, aggregates and transactions. Done when you can answer ten practice questions against your own sample tables.", "estMinutes": 360, "resourceName": "PostgreSQL Tutorial", "resourceUrl": "https://www.postgresql.org/docs/current/tutorial.html"},
+        {"kind": "EXERCISE", "title": "Model and query a shop database", "detail": "Design tables for customers, products, orders and order_items. Insert sample data and write queries for: revenue per month, best-selling products, customers with no orders. Done when all queries return sensible results.", "estMinutes": 300},
+        {"kind": "LESSON", "title": "JDBC and connection handling", "detail": "Connect to PostgreSQL from Java using JDBC, use try-with-resources, PreparedStatement and transactions. Done when you can insert and read rows safely and roll back a failed batch.", "estMinutes": 180},
+        {"kind": "PROJECT", "title": "Move the library app to a database", "detail": "Replace file persistence in your library app with PostgreSQL via JDBC, using a repository class per entity. Done when all features work against the database, data persists across restarts and tests still pass.", "estMinutes": 600}
+      ]
+    },
+    {
+      "title": "REST APIs with Spring Boot",
+      "summary": "Build HTTP APIs with Spring Boot: controllers, services, dependency injection, Spring Data JPA, validation and error handling.",
+      "level": 3,
+      "checks": [
+        "Can you explain what dependency injection is and how Spring wires beans together?",
+        "Can you build a CRUD REST endpoint with correct HTTP methods and status codes?",
+        "Can you map entities with JPA, including a one-to-many relationship?",
+        "Can you return consistent JSON error responses for validation failures?"
+      ],
+      "items": [
+        {"kind": "LESSON", "title": "Spring Boot getting started guides", "detail": "Complete the guides for building a RESTful web service and accessing data with JPA. Read the code and change it, do not just run it. Done when you can explain each annotation you used.", "estMinutes": 300, "resourceName": "Spring Guides", "resourceUrl": "https://spring.io/guides"},
+        {"kind": "LESSON", "title": "HTTP and REST design", "detail": "Learn HTTP methods, status codes, headers, idempotency and resource naming. Done when you can design the endpoint list for a to-do API and justify each status code.", "estMinutes": 120},
+        {"kind": "EXERCISE", "title": "Validation and error handling", "detail": "Add Bean Validation annotations to request DTOs and a @RestControllerAdvice that returns a consistent error JSON. Done when invalid input returns 400 with field-level messages and unknown ids return 404.", "estMinutes": 240},
+        {"kind": "PRACTICE", "title": "Integration tests for controllers", "detail": "Write tests with @SpringBootTest or @WebMvcTest and MockMvc that cover success and failure paths of each endpoint. Done when the suite runs green in one command.", "estMinutes": 240}
+      ]
+    },
+    {
+      "title": "Security, Performance and Production Readiness",
+      "summary": "Secure your API, understand common vulnerabilities, add logging and configuration per environment, and package the app in a container.",
+      "level": 4,
+      "checks": [
+        "Can you secure endpoints with Spring Security and explain how token-based authentication works?",
+        "Can you name the OWASP Top 10 categories most relevant to a REST API and how you mitigate them?",
+        "Can you configure different settings for dev and prod without changing code?",
+        "Can you build a Docker image of your app and run it with a database?"
+      ],
+      "items": [
+        {"kind": "LESSON", "title": "Spring Security basics", "detail": "Learn the security filter chain, password hashing with BCrypt, and role-based authorisation. Done when your API has register and login endpoints and protected routes return 401 or 403 correctly.", "estMinutes": 360},
+        {"kind": "READING", "title": "OWASP Top 10 for backend developers", "detail": "Read the OWASP Top 10 and, for each item, write one sentence on how it could affect your API and how you prevent it. Done when your notes cover all ten.", "estMinutes": 120, "resourceName": "OWASP Top 10", "resourceUrl": "https://owasp.org/www-project-top-ten/"},
+        {"kind": "EXERCISE", "title": "Profiles, logging and containerisation", "detail": "Add dev and prod Spring profiles, structured logging, a health endpoint, and a Dockerfile. Run the app and PostgreSQL together with Docker Compose. Done when one command starts the full stack.", "estMinutes": 300, "resourceName": "Docker Get Started", "resourceUrl": "https://docs.docker.com/get-started/"},
+        {"kind": "PROJECT", "title": "Capstone: production-style task tracker API", "detail": "Build a task tracker API from scratch. Acceptance criteria: users can register and log in; tasks belong to users and support CRUD, filtering and pagination; input is validated with clear errors; passwords are hashed; at least 30 automated tests pass; database migrations run automatically; the app starts with Docker Compose; a README explains setup and lists every endpoint. Record evidence: push to a public Git repository and add the repo link plus a short demo video or screenshots to your Momentum log.", "estMinutes": 2400}
+      ]
+    }
+  ]
+}
