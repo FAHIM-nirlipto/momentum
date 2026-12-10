@@ -111,7 +111,8 @@ function GoalView({ g }: { g: Detail }) {
 
   return (
     <div className="space-y-6">
-      <nav aria-label="Breadcrumb" className="-mb-3 flex flex-wrap items-center gap-1 text-sm text-muted">
+      <div>
+      <nav aria-label="Breadcrumb" className="mb-2 flex flex-wrap items-center gap-1 text-sm text-muted">
         <Link to="/goals" className="inline-flex items-center gap-1 hover:text-fg">
           <ArrowLeft className="size-4" /> Goals
         </Link>
@@ -135,6 +136,7 @@ function GoalView({ g }: { g: Detail }) {
           </Button>
         }
       />
+      </div>
 
       <div className="-mt-3 flex flex-wrap items-center gap-2">
         <Pill className={STATUS_TONE[g.status]}>{label(g.status)}</Pill>
@@ -143,6 +145,8 @@ function GoalView({ g }: { g: Detail }) {
         <Pill className="bg-surface-2 text-muted">Priority {g.priority === 1 ? "high" : g.priority === 2 ? "medium" : "low"}</Pill>
         <Pill className="bg-surface-2 text-muted">Difficulty {g.difficulty}/5</Pill>
       </div>
+
+      {g.status === "ACTIVE" && <SystemCard g={g} />}
 
       {g.blocked && (
         <Card className="flex items-start gap-3 border-warning/30 bg-warning-soft p-4">
@@ -233,7 +237,11 @@ function GoalView({ g }: { g: Detail }) {
         <TasksCard g={g} />
       </div>
 
-      <div className="grid gap-4 lg:grid-cols-2">
+      <details className="group space-y-4" open={(g.children ?? []).length > 0 || g.dependencies.length > 0 || undefined}>
+        <summary className="flex cursor-pointer list-none items-center gap-1.5 text-[15px] font-semibold [&::-webkit-details-marker]:hidden">
+          <ChevronRight className="size-4 transition-transform group-open:rotate-90" aria-hidden /> Sub-goals, dependencies, check-in &amp; status
+        </summary>
+      <div className="mt-4 grid gap-4 lg:grid-cols-2">
         <Card className="pb-5">
           <CardHeader
             title="Sub-goals"
@@ -275,34 +283,11 @@ function GoalView({ g }: { g: Detail }) {
         <DependenciesCard g={g} />
       </div>
 
-      {(g.habits.length > 0 || g.learningPaths.length > 0) && (
-        <Card className="pb-5">
-          <CardHeader title="Linked habits & learning" />
-          <ul className="grid gap-2 px-5 pt-4 sm:grid-cols-2">
-            {g.habits.map((h) => (
-              <li key={h.id}>
-                <Link to={`/habits/${h.id}`} className="flex items-center gap-3 rounded-2xl border border-border p-3 hover:bg-surface-2">
-                  <Repeat className="size-4 text-accent-strong" aria-hidden />
-                  <span className="min-w-0 flex-1 truncate font-medium">{h.title}</span>
-                  <span className="text-xs text-muted">{h.kind === "REDUCE" ? "Reducing" : "Habit"}</span>
-                </Link>
-              </li>
-            ))}
-            {g.learningPaths.map((p) => (
-              <li key={p.id}>
-                <Link to={`/academy/paths/${p.id}`} className="flex items-center gap-3 rounded-2xl border border-border p-3 hover:bg-surface-2">
-                  <BookOpen className="size-4 text-accent-strong" aria-hidden />
-                  <span className="min-w-0 flex-1 truncate font-medium">{p.title}</span>
-                  <span className="text-xs text-muted">{label(p.status)}</span>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </Card>
-      )}
-
+      <div className="mt-4 space-y-4">
       <ReviewCard g={g} />
       <StatusCard g={g} onArchived={() => navigate("/goals")} />
+      </div>
+      </details>
 
       <GoalFormDialog open={editing} onOpenChange={setEditing} goal={g} />
       <GoalFormDialog
@@ -830,6 +815,66 @@ function StatusCard({ g, onArchived }: { g: Detail; onArchived: () => void }) {
         loading={set.isPending}
         onConfirm={() => confirm && set.mutate(confirm)}
       />
+    </Card>
+  );
+}
+
+/**
+ * Goals give direction; systems make progress (Atomic Habits ch. 1). This card answers "what do I do for this goal
+ * next?" - one open task to start, plus the habits and learning paths that move it every day.
+ */
+function SystemCard({ g }: { g: Detail }) {
+  const next = g.tasks.find((t) => t.status !== "DONE" && t.status !== "CANCELLED" && t.status !== "SKIPPED");
+  const systems = g.habits.length + g.learningPaths.length;
+  return (
+    <Card className="p-5 sm:p-6">
+      <p className="text-xs font-semibold uppercase tracking-[0.14em] text-accent-strong">What moves this goal</p>
+      {next ? (
+        <div className="mt-2 flex flex-wrap items-center gap-3">
+          <div className="min-w-0 flex-1">
+            <p className="text-xs text-muted">Next action</p>
+            <p className="font-display text-xl leading-snug">{next.title}</p>
+          </div>
+          <Button variant="accent" asChild>
+            <Link to={`/focus?task=${next.id}`}>
+              <Play /> Focus on it
+            </Link>
+          </Button>
+        </div>
+      ) : (
+        <p className="mt-2 text-sm">
+          <span className="font-semibold">No next action yet.</span> <span className="text-muted">Add one small, concrete task in the Tasks card below.</span>
+        </p>
+      )}
+      <div className="mt-4 border-t border-border pt-4">
+        <p className="text-xs text-muted">Daily systems {systems === 0 && "- none linked yet"}</p>
+        {systems === 0 ? (
+          <p className="mt-1 text-sm text-muted">
+            A goal moves fastest with something you do regularly.{" "}
+            <Link to="/habits/new" className="font-medium text-accent-strong hover:underline">
+              Add a habit
+            </Link>{" "}
+            and link it to this goal in its details.
+          </p>
+        ) : (
+          <ul className="mt-2 flex flex-wrap gap-2">
+            {g.habits.map((h) => (
+              <li key={h.id}>
+                <Link to={`/habits/${h.id}`} className="inline-flex items-center gap-1.5 rounded-full border border-border px-3 py-1.5 text-sm hover:bg-surface-2">
+                  <Repeat className="size-3.5 text-accent-strong" aria-hidden /> {h.title}
+                </Link>
+              </li>
+            ))}
+            {g.learningPaths.map((p) => (
+              <li key={p.id}>
+                <Link to={`/academy/paths/${p.id}`} className="inline-flex items-center gap-1.5 rounded-full border border-border px-3 py-1.5 text-sm hover:bg-surface-2">
+                  <BookOpen className="size-3.5 text-accent-strong" aria-hidden /> {p.title}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
     </Card>
   );
 }

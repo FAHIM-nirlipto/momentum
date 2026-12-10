@@ -65,16 +65,22 @@ function PathCard({ p }: { p: LearningPathSummary }) {
         </p>
       </div>
       {p.next ? (
-        <Link
-          to={`/academy/paths/${p.id}`}
-          className="mt-4 flex items-center justify-between gap-2 rounded-2xl bg-accent-soft px-3 py-2.5 text-sm text-accent-strong hover:opacity-90"
-        >
-          <span className="min-w-0">
-            <span className="block text-xs font-semibold uppercase tracking-wide">{ACTION_TEXT[p.next.action]}</span>
-            <span className="line-clamp-2">{p.next.title}</span>
-          </span>
-          <ArrowRight className="size-4 shrink-0" aria-hidden />
-        </Link>
+        <div className="mt-4 space-y-2">
+          <Link
+            to={`/academy/paths/${p.id}`}
+            className="flex items-center justify-between gap-2 rounded-2xl bg-accent-soft px-3 py-2.5 text-sm text-accent-strong hover:opacity-90"
+          >
+            <span className="min-w-0">
+              <span className="block text-xs font-semibold uppercase tracking-wide">{ACTION_TEXT[p.next.action]}</span>
+              <span className="line-clamp-2">{p.next.title}</span>
+            </span>
+            <ArrowRight className="size-4 shrink-0" aria-hidden />
+          </Link>
+          {/* Learn by doing (Powerful Focus day 6): logging practice is one tap from the card. */}
+          <Button asChild variant="ghost" size="sm" className="w-full">
+            <Link to={`/academy/paths/${p.id}/session${p.next.id ? `?item=${p.next.id}` : ""}`}>Log a practice session</Link>
+          </Button>
+        </div>
       ) : (
         <Button asChild variant="outline" size="sm" className="mt-4 self-start">
           <Link to={`/academy/paths/${p.id}`}>Open path</Link>
@@ -163,6 +169,7 @@ function SpacedReviews() {
   const q = useLearningReviews();
   const [active, setActive] = useState<LearningReview | null>(null);
   const [showUpcoming, setShowUpcoming] = useState(false);
+  const [allDue, setAllDue] = useState(false);
   const today = isoDate();
 
   return (
@@ -191,7 +198,7 @@ function SpacedReviews() {
               )
             ) : (
               <ul className="space-y-2">
-                {q.data.due.map((r) => (
+                {(allDue ? q.data.due : q.data.due.slice(0, 1)).map((r) => (
                   <li key={r.id} className="flex flex-col gap-3 rounded-2xl bg-surface-2 p-4 sm:flex-row sm:items-center sm:justify-between">
                     <div className="min-w-0">
                       <p className="break-words font-medium">{r.moduleTitle}</p>
@@ -208,6 +215,11 @@ function SpacedReviews() {
                   </li>
                 ))}
               </ul>
+            )}
+            {!allDue && q.data.due.length > 1 && (
+              <button type="button" onClick={() => setAllDue(true)} className="cursor-pointer text-sm font-semibold text-accent-strong hover:underline">
+                {q.data.due.length - 1} more ready - one at a time is fine
+              </button>
             )}
             {q.data.upcoming.length > 0 && (
               <div>
@@ -255,7 +267,6 @@ function AnalyticsStrip() {
   const data = a.byActivity.map((x) => ({ ...x, minutes: Number(x.minutes), name: activityLabel(x.activity), active: ACTIVITIES.find((y) => y.value === x.activity)?.active ?? false }));
   return (
     <section className="space-y-3">
-      <h2 className="text-[15px] font-semibold">Last 30 days</h2>
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <StatTile label="Learning time" value={minutes(total)} />
         <StatTile label="Active practice" value={total ? `${Math.round((active / total) * 100)}%` : "-"} hint="recall, practice, projects, teaching, review" />
@@ -301,18 +312,16 @@ export default function Academy() {
       <PageHeader
         eyebrow="Academy"
         title="Build real skills"
-        description="Structured paths, active practice and honest checks. Your level only rises when you show you can do it."
+        description="Practise more than you read. Your level only rises when you show you can do it."
         actions={
-          <Button variant="accent" onClick={() => setCustomOpen(true)}>
+          <Button variant="outline" onClick={() => setCustomOpen(true)}>
             <Plus aria-hidden /> Custom path
           </Button>
         }
       />
 
-      <SpacedReviews />
-
       <section className="space-y-3">
-        <h2 className="text-[15px] font-semibold">My learning paths</h2>
+        <h2 className="text-[15px] font-semibold">Continue learning</h2>
         {paths.isLoading ? (
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             <Skeleton className="h-64" />
@@ -342,10 +351,14 @@ export default function Academy() {
         )}
       </section>
 
-      <AnalyticsStrip />
+      <SpacedReviews />
 
-      <section className="space-y-4">
-        <h2 className="text-[15px] font-semibold">Tracks</h2>
+      <details className="group" open={paths.data?.length === 0 || undefined}>
+        <summary className="flex cursor-pointer list-none items-center gap-1.5 text-[15px] font-semibold [&::-webkit-details-marker]:hidden">
+          <ChevronRight className="size-4 transition-transform group-open:rotate-90" aria-hidden /> Browse tracks
+          {tracks.data && <span className="font-normal text-muted">({tracks.data.length})</span>}
+        </summary>
+      <section className="mt-4 space-y-4">
         {tracks.isLoading ? (
           <Skeleton className="h-48" />
         ) : tracks.isError || !tracks.data ? (
@@ -380,6 +393,16 @@ export default function Academy() {
           ))
         )}
       </section>
+      </details>
+
+      <details className="group">
+        <summary className="flex cursor-pointer list-none items-center gap-1.5 text-[15px] font-semibold [&::-webkit-details-marker]:hidden">
+          <ChevronRight className="size-4 transition-transform group-open:rotate-90" aria-hidden /> How you learned - last 30 days
+        </summary>
+        <div className="mt-4">
+          <AnalyticsStrip />
+        </div>
+      </details>
 
       <Dialog open={customOpen} onOpenChange={setCustomOpen}>
         <DialogContent sheet>

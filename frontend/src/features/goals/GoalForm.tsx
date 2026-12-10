@@ -175,6 +175,10 @@ export function GoalForm({
         save.mutate();
       }}
     >
+      <Field label="What do you want to achieve?" htmlFor="gf-title" error={errs.title}>
+        <Input id="gf-title" autoFocus={!goal} required maxLength={160} value={f.title} onChange={(e) => set("title", e.target.value)} aria-invalid={!!errs.title} placeholder="e.g. Run a 10 km race" />
+      </Field>
+
       <Field label="Level" htmlFor="gf-level" error={errs.level} hint={LEVEL_HINTS[f.level]}>
         <Select id="gf-level" value={f.level} onChange={(e) => set("level", e.target.value as GoalLevel)}>
           {LEVELS.map((l) => (
@@ -183,10 +187,6 @@ export function GoalForm({
             </option>
           ))}
         </Select>
-      </Field>
-
-      <Field label="Title" htmlFor="gf-title" error={errs.title}>
-        <Input id="gf-title" required maxLength={160} value={f.title} onChange={(e) => set("title", e.target.value)} aria-invalid={!!errs.title} placeholder="e.g. Run a 10 km race" />
       </Field>
 
       {f.level !== "VISION" && (
@@ -210,13 +210,23 @@ export function GoalForm({
       <Field label="Why it matters to you" htmlFor="gf-why" error={errs.why}>
         <Textarea id="gf-why" maxLength={1000} className="min-h-20" value={f.why} onChange={(e) => set("why", e.target.value)} />
       </Field>
+      <div className="max-w-60">
+        <Field label="By when? (optional)" htmlFor="gf-target" error={errs.targetDate}>
+          <Input id="gf-target" type="date" value={f.targetDate} onChange={(e) => set("targetDate", e.target.value)} aria-invalid={!!errs.targetDate} />
+        </Field>
+      </div>
+
+      <details className="rounded-2xl border border-border" open={!!(f.obstacle || f.ifThenPlan || f.successCriteria || f.motivationType || errs.obstacle || errs.ifThenPlan || errs.successCriteria) || undefined}>
+        <summary className="cursor-pointer list-none px-4 py-3 text-sm font-medium [&::-webkit-details-marker]:hidden">
+          Plan for the hard moment <span className="font-normal text-muted">- recommended, 1 minute</span>
+        </summary>
+        <div className="space-y-4 border-t border-border p-4">
       <Field label="How you'll know it's done" htmlFor="gf-success" error={errs.successCriteria}>
         <Textarea id="gf-success" maxLength={1000} className="min-h-20" value={f.successCriteria} onChange={(e) => set("successCriteria", e.target.value)} />
       </Field>
 
-      <div className="space-y-4 rounded-2xl bg-surface-2 p-4">
+      <div className="space-y-4">
         <div>
-          <p className="text-sm font-medium">Plan for the hard moment (optional)</p>
           <p className="text-[13px] text-muted">
             Picturing the goal is pleasant; naming what will get in the way - and deciding your response now - is what helps you follow through.
           </p>
@@ -259,6 +269,14 @@ export function GoalForm({
           {errs.motivationType && <p role="alert" className="text-[13px] text-danger">{errs.motivationType}</p>}
         </div>
       </div>
+        </div>
+      </details>
+
+      <details className="rounded-2xl border border-border" open={!!(f.description || f.manualOn || errs.description || errs.category || errs.estimatedHours || errs.startDate || errs.priority || errs.manualProgress) || undefined}>
+        <summary className="cursor-pointer list-none px-4 py-3 text-sm font-medium text-muted hover:text-fg [&::-webkit-details-marker]:hidden">
+          More options <span className="font-normal">- category, dates, priority, difficulty, notes</span>
+        </summary>
+        <div className="space-y-4 border-t border-border p-4">
       <Field label="Description (optional)" htmlFor="gf-desc" error={errs.description}>
         <Textarea id="gf-desc" maxLength={2000} className="min-h-20" value={f.description} onChange={(e) => set("description", e.target.value)} />
       </Field>
@@ -278,9 +296,6 @@ export function GoalForm({
         </Field>
         <Field label="Start date" htmlFor="gf-start" error={errs.startDate} hint={goal ? undefined : "Defaults to today."}>
           <Input id="gf-start" type="date" value={f.startDate} onChange={(e) => set("startDate", e.target.value)} />
-        </Field>
-        <Field label="Target date" htmlFor="gf-target" error={errs.targetDate}>
-          <Input id="gf-target" type="date" value={f.targetDate} onChange={(e) => set("targetDate", e.target.value)} aria-invalid={!!errs.targetDate} />
         </Field>
       </div>
 
@@ -332,6 +347,8 @@ export function GoalForm({
         )}
         {errs.manualProgress && <p role="alert" className="text-[13px] text-danger">{errs.manualProgress}</p>}
       </div>
+        </div>
+      </details>
 
       {save.isError && Object.keys(errs).length === 0 && (
         <p role="alert" className="text-sm text-danger">

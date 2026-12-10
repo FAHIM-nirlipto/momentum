@@ -139,6 +139,8 @@ function Patterns() {
   const [range, setRange] = useState<Range>("30");
   const [logOpen, setLogOpen] = useState(false);
   const [deleting, setDeleting] = useState<string | null>(null);
+  const [allRecent, setAllRecent] = useState(false);
+  const cats = useQuery({ queryKey: KEYS.categories, queryFn: () => http.get<DistractionCategory[]>("/distractions/categories"), staleTime: Infinity });
   const q = useQuery({ queryKey: KEYS.stats(range), queryFn: () => http.get<DistractionStats>("/distractions/stats", { days: range }) });
 
   const del = useAction<string, void>((id) => http.del<void>(`/distractions/${id}`), {
@@ -200,6 +202,7 @@ function Patterns() {
         </Card>
       ) : s ? (
         <>
+          <BiggestPull s={s} categories={cats.data ?? []} />
           <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
             <StatTile label="Noted" value={s.total} hint={`${shortDate(s.from)} – ${shortDate(s.to)}`} />
             <StatTile label="Inside vs outside" value={`${s.internal} · ${s.external}`} hint="internal · external triggers" />
@@ -322,12 +325,12 @@ function Patterns() {
           )}
 
           <Card className="pb-2">
-            <CardHeader title="Recent" description="Your latest 30 notes (any period)" />
+            <CardHeader title="Recent" description="Your latest notes (any period)" />
             {s.recent.length === 0 ? (
               <p className="px-5 py-4 text-sm text-muted">Nothing yet.</p>
             ) : (
               <ul className="mt-2 divide-y divide-border">
-                {s.recent.map((d) => (
+                {(allRecent ? s.recent : s.recent.slice(0, 5)).map((d) => (
                   <li key={d.id} className="flex flex-wrap items-center gap-2 px-5 py-3 text-sm">
                     <span className="font-medium">{d.label}</span>
                     <Pill className="bg-surface-2 text-muted">{d.triggerSource === "INTERNAL" ? "Internal" : "External"}</Pill>
@@ -349,6 +352,11 @@ function Patterns() {
                   </li>
                 ))}
               </ul>
+            )}
+            {!allRecent && s.recent.length > 5 && (
+              <button type="button" onClick={() => setAllRecent(true)} className="w-full cursor-pointer px-5 py-3 text-left text-sm font-semibold text-accent-strong hover:underline">
+                Show all {s.recent.length}
+              </button>
             )}
           </Card>
         </>
@@ -1224,5 +1232,34 @@ function Extension() {
         onConfirm={() => revoking && revoke.mutate(revoking.id)}
       />
     </div>
+  );
+}
+
+/**
+ * Turns the numbers into one thing to try. External pulls are handled by changing the environment (Atomic Habits ch. 6,
+ * "make it invisible"); internal ones by noticing and parking the thought (Powerful Focus day 5).
+ */
+function BiggestPull({ s, categories }: { s: DistractionStats; categories: DistractionCategory[] }) {
+  const top = [...s.byCategory].sort((a, b) => b.count - a.count)[0];
+  if (!top) return null;
+  const peak = [...s.byHour].sort((a, b) => b.count - a.count)[0];
+  const source = categories.find((c) => c.code === top.category)?.source ?? (s.external >= s.internal ? "EXTERNAL" : "INTERNAL");
+  const external = source === "EXTERNAL";
+  return (
+    <Card className="p-5 sm:p-6">
+      <p className="text-xs font-semibold uppercase tracking-[0.14em] text-accent-strong">Your biggest pull</p>
+      <p className="mt-1 font-display text-2xl leading-snug">
+        {top.label} <span className="text-base font-normal text-muted">· {top.count} times{peak ? `, mostly around ${String(peak.hour).padStart(2, "0")}:00` : ""}</span>
+      </p>
+      <p className="mt-3 text-sm">
+        <span className="font-semibold">One thing to try: </span>
+        {external
+          ? "change the setup, not your willpower - put the phone in another room, turn the notification off, or add the site to your list so it's blocked during focus."
+          : "when the urge comes, press N, write it down, and go back. Wait ten minutes before acting on it - most urges fade on their own."}
+      </p>
+      {external && (
+        <p className="mt-1 text-xs text-muted">Use the “My list” tab to block a site during focus (needs the browser extension).</p>
+      )}
+    </Card>
   );
 }

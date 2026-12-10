@@ -437,17 +437,13 @@ function DayView({ date }: { date: string }) {
     <div className="space-y-6">
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
         <StatTile label="Tracked" value={minutes(r.trackedMinutes)} hint={`of ${minutes(r.dayMinutes)} so far`} />
-        <StatTile label="Not tracked" value={minutes(r.untrackedMinutes)} hint="just not logged" />
         <StatTile label="Focus sessions" value={minutes(r.focusMinutes)} hint="time in sessions" />
-        <StatTile label="Interruptions" value={minutes(r.interruptionMinutes)} hint="minutes lost, your estimate" />
-        <StatTile label="Sleep" value={minutes(r.sleepMinutes)} />
-        <StatTile label="Learning" value={minutes(r.learningMinutes)} />
-        <StatTile label="Entertainment" value={minutes(r.entertainmentMinutes)} />
         <StatTile
-          label="Your ratings"
+          label="Felt meaningful"
           value={minutes(r.byValue.MEANINGFUL ?? 0)}
-          hint={`meaningful · ${minutes(r.byValue.NEUTRAL ?? 0)} neutral · ${minutes(r.byValue.UNNECESSARY ?? 0)} unnecessary`}
+          hint={`your rating · ${minutes(r.byValue.UNNECESSARY ?? 0)} felt unnecessary`}
         />
+        <StatTile label="Interruptions" value={minutes(r.interruptionMinutes)} hint="minutes lost, your estimate" />
       </div>
 
       <div className="grid gap-4 lg:grid-cols-[1fr_1.4fr]">

@@ -86,14 +86,42 @@ const QUESTION_HINTS: Partial<Record<keyof ReviewForm, string>> = {
 };
 
 const QUESTIONS: { key: keyof ReviewForm; label: string; placeholder: string; max: number }[] = [
-  { key: "accomplished", label: "What did I accomplish?", placeholder: "Big or small - it all counts", max: 2000 },
+  { key: "accomplished", label: "One win from today", placeholder: "Big or small - it all counts", max: 2000 },
   { key: "learned", label: "What did I learn?", placeholder: "An idea, a skill, something about yourself", max: 2000 },
   { key: "lostTime", label: "Where did I lose time?", placeholder: "Just notice it - no judgement", max: 1000 },
   { key: "habitsNote", label: "Which habits did I maintain?", placeholder: "Even the small version counts", max: 1000 },
   { key: "distractedBy", label: "What distracted me?", placeholder: "Phone, a thought, a noise...", max: 1000 },
-  { key: "improve", label: "What should I improve tomorrow?", placeholder: "One concrete thing", max: 1000 },
+  { key: "improve", label: "One thing to adjust tomorrow", placeholder: "One concrete thing", max: 1000 },
   { key: "grateful", label: "What am I grateful for?", placeholder: "Something or someone today", max: 1000 },
 ];
+
+/** The two-minute close: one win, one adjustment (Atomic Habits ch. 20 review; Powerful Focus day 7). The rest is optional. */
+const CORE_KEYS: (keyof ReviewForm)[] = ["accomplished", "improve"];
+
+function QuestionField({
+  x,
+  form,
+  setForm,
+  error,
+}: {
+  x: (typeof QUESTIONS)[number];
+  form: ReviewForm;
+  setForm: React.Dispatch<React.SetStateAction<ReviewForm>>;
+  error?: string;
+}) {
+  return (
+    <Field label={x.label} htmlFor={`dr-${x.key}`} error={error} hint={QUESTION_HINTS[x.key]}>
+      <Textarea
+        id={`dr-${x.key}`}
+        maxLength={x.max}
+        value={form[x.key] as string}
+        placeholder={x.placeholder}
+        onChange={(e) => setForm((f) => ({ ...f, [x.key]: e.target.value }))}
+        className="min-h-20"
+      />
+    </Field>
+  );
+}
 
 interface ReviewForm {
   accomplished: string;
@@ -136,7 +164,7 @@ export default function DailyReview() {
       <PageHeader
         eyebrow="Reflection"
         title="Evening review"
-        description="A few quiet minutes to notice what happened today and set up tomorrow."
+        description="Two minutes: one win, one adjustment, then you're done for the day."
         actions={
           <Pill className="bg-surface-2 text-muted">
             <Lock className="size-3" /> Private
@@ -288,26 +316,32 @@ function ReviewTab({ date, today }: { date: string; today: string }) {
                 </div>
               )}
               <div className="grid gap-5 md:grid-cols-2">
-                {QUESTIONS.map((x) => (
-                  <Field key={x.key} label={x.label} htmlFor={`dr-${x.key}`} error={fieldError(save.error, x.key)} hint={QUESTION_HINTS[x.key]}>
-                    <Textarea
-                      id={`dr-${x.key}`}
-                      maxLength={x.max}
-                      value={form[x.key] as string}
-                      placeholder={x.placeholder}
-                      onChange={(e) => setForm((f) => ({ ...f, [x.key]: e.target.value }))}
-                      className="min-h-20"
-                    />
-                  </Field>
+                {QUESTIONS.filter((x) => CORE_KEYS.includes(x.key)).map((x) => (
+                  <QuestionField key={x.key} x={x} form={form} setForm={setForm} error={fieldError(save.error, x.key)} />
                 ))}
               </div>
               <div className="flex flex-wrap gap-6">
                 <Scale id="dr-mood" label="Mood" value={form.mood} onChange={(v) => setForm((f) => ({ ...f, mood: v }))} words={MOOD_WORDS} />
                 <Scale id="dr-energy" label="Energy" value={form.energy} onChange={(v) => setForm((f) => ({ ...f, energy: v }))} words={ENERGY_WORDS} />
               </div>
-              <Field label="Free notes (optional)" htmlFor="dr-body" error={fieldError(save.error, "body")} hint="Markdown works: **bold**, lists, links.">
-                <Textarea id="dr-body" maxLength={8000} value={form.body} onChange={(e) => setForm((f) => ({ ...f, body: e.target.value }))} className="min-h-28" />
-              </Field>
+              <details
+                className="rounded-2xl border border-border"
+                open={QUESTIONS.some((x) => !CORE_KEYS.includes(x.key) && (form[x.key] as string)) || !!form.body || undefined}
+              >
+                <summary className="cursor-pointer list-none px-4 py-3 text-sm font-medium text-muted hover:text-fg [&::-webkit-details-marker]:hidden">
+                  Go deeper (optional) <span className="font-normal">· learned, lost time, distractions, gratitude, notes</span>
+                </summary>
+                <div className="space-y-5 border-t border-border px-4 py-4">
+                  <div className="grid gap-5 md:grid-cols-2">
+                    {QUESTIONS.filter((x) => !CORE_KEYS.includes(x.key)).map((x) => (
+                      <QuestionField key={x.key} x={x} form={form} setForm={setForm} error={fieldError(save.error, x.key)} />
+                    ))}
+                  </div>
+                  <Field label="Free notes" htmlFor="dr-body" error={fieldError(save.error, "body")} hint="Markdown works: **bold**, lists, links.">
+                    <Textarea id="dr-body" maxLength={8000} value={form.body} onChange={(e) => setForm((f) => ({ ...f, body: e.target.value }))} className="min-h-28" />
+                  </Field>
+                </div>
+              </details>
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <Note className="flex items-center gap-1.5">
                   <Lock className="size-3.5" /> {PRIVATE_NOTE}

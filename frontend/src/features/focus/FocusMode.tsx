@@ -27,12 +27,22 @@ const SOUND_OPTIONS: { value: Sound; label: React.ReactNode }[] = [
 ];
 const TIMER_NOTE = "The timer measures time in the session, not attention - your rating tells that part.";
 const PARK_HINT = "Writing down the next step makes resuming easier and lets your mind let go of this work for now.";
+const SOUND_LABEL: Record<Sound, string> = { NONE: "silence", RAIN: "rain", BROWN: "brown noise", WHITE: "white noise" };
 const RITUAL_ITEMS = [
-  { key: "phone", label: "Phone in another room or do-not-disturb on" },
-  { key: "tabs", label: "Unrelated tabs and apps closed" },
-  { key: "water", label: "Water nearby" },
-  { key: "intention", label: "I can say my intention in one sentence" },
+  { key: "phone", short: "Phone away", label: "Phone in another room or do-not-disturb on" },
+  { key: "tabs", short: "Tabs closed", label: "Unrelated tabs and apps closed" },
+  { key: "water", short: "Water nearby", label: "Water nearby" },
+  { key: "intention", short: "Outcome is clear", label: "I can say my intention in one sentence" },
 ] as const;
+/** The last duration the user picked - starting again should take one tap, not a re-decision. */
+const LAST_PRESET_KEY = "momentum.focus.lastPreset";
+function readLastPreset(): string {
+  try {
+    return localStorage.getItem(LAST_PRESET_KEY) ?? "";
+  } catch {
+    return "";
+  }
+}
 type Depth = "DEEP" | "SHALLOW";
 
 interface DistractionResult {
@@ -242,8 +252,9 @@ function Setup() {
   const [intention, setIntention] = useState("");
   const [touchedIntention, setTouchedIntention] = useState(false);
   const [preset, setPreset] = useState<string>(
-    validParamMinutes ? (PRESETS.includes(validParamMinutes) ? String(validParamMinutes) : "custom") : "",
+    validParamMinutes ? (PRESETS.includes(validParamMinutes) || validParamMinutes === 2 ? String(validParamMinutes) : "custom") : readLastPreset(),
   );
+  const [more, setMore] = useState(false);
   const [custom, setCustom] = useState(validParamMinutes ? String(validParamMinutes) : "");
   const [breakMin, setBreakMin] = useState("");
   const [sound, setSound] = useState<Sound | "">("");
@@ -304,6 +315,11 @@ function Setup() {
     if (!Number.isFinite(brk) || brk < 0 || brk > 60) errs.breakMinutes = "Break can be 0 to 60 minutes.";
     setErrors(errs);
     if (Object.keys(errs).length) return;
+    try {
+      if (presetEff !== "custom") localStorage.setItem(LAST_PRESET_KEY, presetEff);
+    } catch {
+      /* ignore */
+    }
     start.mutate({
       taskId: taskId || null,
       intention: text,
@@ -323,35 +339,53 @@ function Setup() {
     window.setTimeout(() => document.getElementById("focus-intention")?.focus(), 0);
   };
 
+  const quickTasks = taskList.slice(0, 4);
+  const durations = [{ v: "2", l: "2 min" }, ...PRESETS.map((p) => ({ v: String(p), l: `${p} min` })), { v: "custom", l: "Custom" }, { v: "open", l: "No limit" }];
+
   return (
     <>
       <TopBar>
         <Link to="/focus/history" className="rounded-full px-3 py-1.5 text-sm text-muted hover:bg-surface-2 hover:text-fg">
-          Focus history
+          Sessions
+        </Link>
+        <Link to="/distractions" className="rounded-full px-3 py-1.5 text-sm text-muted hover:bg-surface-2 hover:text-fg">
+          Distractions
         </Link>
       </TopBar>
       <main className="mx-auto w-full max-w-lg px-4 pb-16 pt-6">
-        <p className="text-xs font-semibold uppercase tracking-[0.14em] text-accent-strong">Deep focus</p>
+        <p className="text-xs font-semibold uppercase tracking-[0.14em] text-accent-strong">Focus</p>
         <h1 className="mt-1 font-display text-3xl leading-tight tracking-tight">What will this session produce?</h1>
         <p className="mt-1.5 text-[15px] text-muted">One outcome, one block of time. Everything else can wait.</p>
 
         <form onSubmit={submit} className="mt-6 space-y-6" noValidate>
-          <Field
-            label="Task (optional)"
-            htmlFor="focus-task"
-            hint={tasks.isError ? "Couldn't load your tasks - you can still start without one." : undefined}
-          >
-            <Select id="focus-task" value={taskId} onChange={(e) => setTaskId(e.target.value)} disabled={tasks.isPending}>
-              <option value="">{tasks.isPending ? "Loading tasks…" : "No task - just an outcome"}</option>
-              {taskList.map((t) => (
-                <option key={t.id} value={t.id}>
-                  {t.title}
-                  {t.goalTitle ? ` · ${t.goalTitle}` : ""}
-                </option>
-              ))}
-              {taskId && !selectedTask && !tasks.isPending && <option value={taskId}>Selected task</option>}
-            </Select>
-          </Field>
+          {quickTasks.length > 0 && (
+            <div className="space-y-2">
+              <p className="text-sm font-medium">Work on a task</p>
+              <div className="flex flex-wrap gap-2">
+                {quickTasks.map((t) => {
+                  const on = taskId === t.id;
+                  return (
+                    <button
+                      key={t.id}
+                      type="button"
+                      aria-pressed={on}
+                      onClick={() => {
+                        setTaskId(on ? "" : t.id);
+                        setTouchedIntention(false);
+                        if (on) setIntention("");
+                      }}
+                      className={cn(
+                        "max-w-full cursor-pointer truncate rounded-full border px-3 py-1.5 text-sm transition-colors",
+                        on ? "border-accent bg-accent text-accent-fg" : "border-border bg-surface hover:bg-surface-2",
+                      )}
+                    >
+                      {t.title}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          )}
 
           {resumeHint && (
             <div className="rounded-2xl border border-border bg-accent-soft px-4 py-3 text-sm">
@@ -368,15 +402,16 @@ function Setup() {
             </div>
           )}
 
-          <Field label="Desired outcome" htmlFor="focus-intention" error={errors.intention} hint='e.g. "Implement token generation"'>
+          <Field label="By the end of this session I will have…" htmlFor="focus-intention" error={errors.intention}>
             <Input
               id="focus-intention"
               value={intention}
               maxLength={300}
               autoFocus
+              className="h-12 text-base"
               aria-invalid={!!errors.intention}
               aria-describedby={errors.intention ? "focus-intention-error" : undefined}
-              placeholder="By the end of this session I will…"
+              placeholder='e.g. "Token generation implemented"'
               onChange={(e) => {
                 setTouchedIntention(true);
                 setIntention(e.target.value);
@@ -385,44 +420,25 @@ function Setup() {
           </Field>
 
           <div className="space-y-2">
-            <p className="text-sm font-medium">Kind of work</p>
-            <Segmented<Depth>
-              label="Kind of work"
-              value={depth}
-              onChange={setDepth}
-              options={[
-                { value: "DEEP", label: "Deep" },
-                { value: "SHALLOW", label: "Shallow" },
-              ]}
-            />
-            <p className="text-[13px] text-muted">
-              {depth === "DEEP"
-                ? "Deep: one cognitively demanding task that needs your full attention (writing, coding, studying)."
-                : "Shallow: lighter admin work - email, messages, forms, tidying up. Useful, just less demanding."}
-            </p>
-          </div>
-
-          <div className="space-y-2">
-            <p className="text-sm font-medium">Duration</p>
+            <p className="text-sm font-medium">How long?</p>
             <div role="radiogroup" aria-label="Duration" className="flex flex-wrap gap-2">
-              {[...PRESETS.map((p) => ({ v: String(p), l: `${p} min` })), { v: "custom", l: "Custom" }, { v: "open", l: "Continuous" }].map(
-                (o) => (
-                  <button
-                    key={o.v}
-                    type="button"
-                    role="radio"
-                    aria-checked={presetEff === o.v}
-                    onClick={() => setPreset(o.v)}
-                    className={cn(
-                      "cursor-pointer rounded-full border px-4 py-2 text-sm font-medium transition-colors",
-                      presetEff === o.v ? "border-accent bg-accent text-accent-fg" : "border-border bg-surface text-fg hover:bg-surface-2",
-                    )}
-                  >
-                    {o.l}
-                  </button>
-                ),
-              )}
+              {durations.map((o) => (
+                <button
+                  key={o.v}
+                  type="button"
+                  role="radio"
+                  aria-checked={presetEff === o.v}
+                  onClick={() => setPreset(o.v)}
+                  className={cn(
+                    "cursor-pointer rounded-full border px-4 py-2 text-sm font-medium transition-colors",
+                    presetEff === o.v ? "border-accent bg-accent text-accent-fg" : "border-border bg-surface text-fg hover:bg-surface-2",
+                  )}
+                >
+                  {o.l}
+                </button>
+              ))}
             </div>
+            {presetEff === "2" && <p className="text-[13px] text-muted">Can't get going? Two minutes is enough to start - keep going if it flows.</p>}
             {presetEff === "custom" && (
               <Field label="Minutes" htmlFor="focus-custom" error={errors.plannedMinutes} className="max-w-40">
                 <Input
@@ -437,9 +453,7 @@ function Setup() {
                 />
               </Field>
             )}
-            {presetEff === "open" && (
-              <p className="text-[13px] text-muted">No countdown - a calm stopwatch. Finish whenever the work is done.</p>
-            )}
+            {presetEff === "open" && <p className="text-[13px] text-muted">No countdown - a calm stopwatch. Finish whenever the work is done.</p>}
             {presetEff !== "custom" && errors.plannedMinutes && (
               <p role="alert" className="text-[13px] text-danger">
                 {errors.plannedMinutes}
@@ -447,54 +461,100 @@ function Setup() {
             )}
           </div>
 
-          <Field label="Break after (minutes)" htmlFor="focus-break" error={errors.breakMinutes} className="max-w-40">
-            <Input
-              id="focus-break"
-              type="number"
-              inputMode="numeric"
-              min={0}
-              max={60}
-              value={breakEff}
-              aria-invalid={!!errors.breakMinutes}
-              onChange={(e) => setBreakMin(e.target.value)}
-            />
-          </Field>
-
-          <div className="space-y-2">
-            <p className="text-sm font-medium">Ambient sound</p>
-            <Segmented<Sound> label="Ambient sound" value={soundEff} onChange={setSound} options={SOUND_OPTIONS} />
-            <p className="text-[13px] text-muted">Generated in your browser. You can mute it any time.</p>
-          </div>
-
-          <fieldset className="space-y-2 rounded-2xl bg-surface-2 px-4 py-3">
-            <legend className="sr-only">Before you start (optional)</legend>
-            <div className="flex items-center justify-between gap-2">
-              <p className="text-sm font-medium" aria-hidden>
-                Before you start <span className="font-normal text-muted">(optional)</span>
-              </p>
-              <span className={cn("text-xs", ritualDone ? "font-medium text-success" : "text-muted")}>
-                {ritualDone ? "Ready" : `${ritualCount}/${RITUAL_ITEMS.length}`}
-              </span>
-            </div>
-            <p className="text-[13px] text-muted">A short, repeatable start routine removes easy pulls away and tells your brain it's time to work.</p>
-            <div className="space-y-1">
-              {RITUAL_ITEMS.map((i) => (
-                <label key={i.key} className="flex min-h-10 cursor-pointer items-center gap-3 text-sm">
-                  <input
-                    type="checkbox"
-                    checked={!!ritual[i.key]}
-                    onChange={(e) => setRitual((r) => ({ ...r, [i.key]: e.target.checked }))}
-                    className="size-4 accent-[var(--accent)]"
-                  />
-                  {i.label}
-                </label>
-              ))}
+          <fieldset className="space-y-2">
+            <legend className="text-sm font-medium">
+              Before you start <span className="font-normal text-muted">- the same short ritual each time tells your brain it's work time</span>
+            </legend>
+            <div className="flex flex-wrap gap-2 pt-1">
+              {RITUAL_ITEMS.map((i) => {
+                const on = !!ritual[i.key];
+                return (
+                  <button
+                    key={i.key}
+                    type="button"
+                    aria-pressed={on}
+                    title={i.label}
+                    onClick={() => setRitual((r) => ({ ...r, [i.key]: !on }))}
+                    className={cn(
+                      "inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-3 py-1.5 text-sm transition-colors",
+                      on ? "border-success/40 bg-success-soft text-success" : "border-dashed border-border text-muted hover:text-fg",
+                    )}
+                  >
+                    {on ? <CheckCircle2 className="size-4" aria-hidden /> : <Plus className="size-4" aria-hidden />} {i.short}
+                  </button>
+                );
+              })}
             </div>
           </fieldset>
 
-          <Button type="submit" variant="accent" size="lg" className="w-full" loading={start.isPending}>
+          <Button type="submit" variant="accent" size="lg" className="h-14 w-full text-base" loading={start.isPending}>
             <Play /> Start focus
           </Button>
+
+          <div className="rounded-2xl border border-border">
+            <button
+              type="button"
+              onClick={() => setMore((v) => !v)}
+              aria-expanded={more}
+              className="flex w-full cursor-pointer items-center justify-between px-4 py-3 text-sm font-medium text-muted hover:text-fg"
+            >
+              More options <span className="text-xs font-normal">{depth === "DEEP" ? "Deep" : "Shallow"} · {breakEff} min break · {SOUND_LABEL[soundEff]}</span>
+            </button>
+            {more && (
+              <div className="space-y-5 border-t border-border px-4 py-4">
+                <Field
+                  label="Any open task"
+                  htmlFor="focus-task"
+                  hint={tasks.isError ? "Couldn't load your tasks - you can still start without one." : undefined}
+                >
+                  <Select id="focus-task" value={taskId} onChange={(e) => setTaskId(e.target.value)} disabled={tasks.isPending}>
+                    <option value="">{tasks.isPending ? "Loading tasks…" : "No task - just an outcome"}</option>
+                    {taskList.map((t) => (
+                      <option key={t.id} value={t.id}>
+                        {t.title}
+                        {t.goalTitle ? ` · ${t.goalTitle}` : ""}
+                      </option>
+                    ))}
+                    {taskId && !selectedTask && !tasks.isPending && <option value={taskId}>Selected task</option>}
+                  </Select>
+                </Field>
+                <div className="space-y-2">
+                  <p className="text-sm font-medium">Kind of work</p>
+                  <Segmented<Depth>
+                    label="Kind of work"
+                    value={depth}
+                    onChange={setDepth}
+                    options={[
+                      { value: "DEEP", label: "Deep" },
+                      { value: "SHALLOW", label: "Shallow" },
+                    ]}
+                  />
+                  <p className="text-[13px] text-muted">
+                    {depth === "DEEP"
+                      ? "Deep: one demanding task that needs your full attention (writing, coding, studying)."
+                      : "Shallow: lighter admin work - email, messages, forms. Useful, just less demanding."}
+                  </p>
+                </div>
+                <Field label="Break after (minutes)" htmlFor="focus-break" error={errors.breakMinutes} className="max-w-40">
+                  <Input
+                    id="focus-break"
+                    type="number"
+                    inputMode="numeric"
+                    min={0}
+                    max={60}
+                    value={breakEff}
+                    aria-invalid={!!errors.breakMinutes}
+                    onChange={(e) => setBreakMin(e.target.value)}
+                  />
+                </Field>
+                <div className="space-y-2">
+                  <p className="text-sm font-medium">Background sound</p>
+                  <Segmented<Sound> label="Background sound" value={soundEff} onChange={setSound} options={SOUND_OPTIONS} />
+                  <p className="text-[13px] text-muted">Generated in your browser. You can mute it any time.</p>
+                </div>
+              </div>
+            )}
+          </div>
           <Note className="text-center">{TIMER_NOTE}</Note>
         </form>
       </main>

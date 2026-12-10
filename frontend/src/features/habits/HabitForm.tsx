@@ -123,6 +123,7 @@ export default function HabitForm() {
   const [saving, setSaving] = useState(false);
   const [created, setCreated] = useState<HabitDetail | null>(null);
   const [loaded, setLoaded] = useState(false);
+  const [quick, setQuick] = useState(!id);
 
   const existing = useQuery({ queryKey: ["habit", id], queryFn: () => http.get<HabitDetail>(`/habits/${id}`), enabled: editing });
   const habits = useQuery({ queryKey: ["habits"], queryFn: fetchHabits });
@@ -229,6 +230,25 @@ export default function HabitForm() {
 
   const err = (k: string) => errors[k];
   const last = step === STEPS.length - 1;
+
+  if (quick && !editing) {
+    return (
+      <QuickHabit
+        f={f}
+        set={set}
+        errors={errors}
+        saving={saving}
+        onSave={() => {
+          if (!f.title.trim()) {
+            setErrors({ title: "What will you do? A short name is enough." });
+            return;
+          }
+          void save();
+        }}
+        onFull={() => setQuick(false)}
+      />
+    );
+  }
 
   return (
     <div className="mx-auto max-w-2xl space-y-6">
@@ -600,6 +620,159 @@ export default function HabitForm() {
           </div>
         </DialogContent>
       </Dialog>
+    </div>
+  );
+}
+
+// ---------------------------------------------------------------- quick create (one sentence)
+
+const TEMPLATES: { label: string; title: string; tiny: string; cue: string; time: string }[] = [
+  { label: "Read", title: "Read 10 pages", tiny: "Read one page", cue: "finish dinner", time: "20:30" },
+  { label: "Exercise", title: "Do a 20-minute workout", tiny: "Put on my workout clothes", cue: "wake up", time: "07:00" },
+  { label: "Learn to code", title: "Practise coding for 30 minutes", tiny: "Open the editor and write one line", cue: "get home", time: "18:00" },
+  { label: "Meditate", title: "Meditate for 10 minutes", tiny: "Take three slow breaths", cue: "pour my morning tea", time: "07:30" },
+  { label: "Journal", title: "Write in my journal", tiny: "Write one sentence", cue: "get into bed", time: "22:30" },
+  { label: "Drink water", title: "Drink a glass of water", tiny: "Fill my water bottle", cue: "wake up", time: "06:45" },
+];
+
+const TIMES = [
+  { label: "Morning", value: "07:00" },
+  { label: "Afternoon", value: "13:00" },
+  { label: "Evening", value: "20:00" },
+  { label: "Any time", value: "" },
+];
+
+/**
+ * The whole habit in one sentence: "After I [cue], I will [habit]" plus a two-minute version (Atomic Habits ch. 5
+ * and 13). Everything else is optional and lives in the detailed designer.
+ */
+function QuickHabit({
+  f,
+  set,
+  errors,
+  saving,
+  onSave,
+  onFull,
+}: {
+  f: FormState;
+  set: <K extends keyof FormState>(k: K, v: FormState[K]) => void;
+  errors: Record<string, string>;
+  saving: boolean;
+  onSave: () => void;
+  onFull: () => void;
+}) {
+  const bucket = (t: string) => (!t ? "" : t < "12:00" ? "07:00" : t < "17:00" ? "13:00" : "20:00");
+  const use = (t: (typeof TEMPLATES)[number]) => {
+    set("title", t.title);
+    set("minimumAction", t.tiny);
+    set("cue", t.cue);
+    set("preferredTime", t.time);
+  };
+  return (
+    <div className="mx-auto max-w-2xl space-y-6">
+      <PageHeader
+        eyebrow="New habit"
+        title="Start small. Really small."
+        description="A habit you can do on your worst day beats a perfect plan you skip. Fill in one sentence - you can add details later."
+        actions={
+          <Button asChild variant="ghost">
+            <Link to="/habits">Cancel</Link>
+          </Button>
+        }
+      />
+
+      <div className="space-y-2">
+        <p className="text-sm font-medium">Start from an idea</p>
+        <div className="flex flex-wrap gap-2">
+          {TEMPLATES.map((t) => (
+            <button
+              key={t.label}
+              type="button"
+              onClick={() => use(t)}
+              className={cn(
+                "cursor-pointer rounded-full border px-3 py-1.5 text-sm transition-colors",
+                f.title === t.title ? "border-accent bg-accent text-accent-fg" : "border-border bg-surface hover:bg-surface-2",
+              )}
+            >
+              {t.label}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <Card className="space-y-6 p-5 sm:p-6">
+        <div className="space-y-3">
+          <p className="font-display text-xl">Your habit, in one sentence</p>
+          <div className="space-y-4">
+            <Field label="After I…" htmlFor="q-cue" error={errors.cue} hint="Something you already do every day - it becomes the reminder.">
+              <Input id="q-cue" maxLength={200} placeholder="pour my morning tea" value={f.cue} onChange={(e) => set("cue", e.target.value)} />
+            </Field>
+            <Field label="I will…" htmlFor="q-title" error={errors.title}>
+              <Input id="q-title" maxLength={120} placeholder="read 10 pages" value={f.title} onChange={(e) => set("title", e.target.value)} aria-invalid={!!errors.title} autoFocus />
+            </Field>
+          </div>
+        </div>
+
+        <Field
+          label="Tiny version - two minutes or less"
+          htmlFor="q-tiny"
+          error={errors.minimumAction}
+          hint='For busy or low-energy days. It still counts. e.g. "Read one page".'
+        >
+          <Input id="q-tiny" maxLength={200} value={f.minimumAction} onChange={(e) => set("minimumAction", e.target.value)} />
+        </Field>
+
+        <div className="space-y-2">
+          <p className="text-sm font-medium">When in the day?</p>
+          <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="When in the day">
+            {TIMES.map((t) => {
+              const on = bucket(f.preferredTime) === t.value;
+              return (
+                <button
+                  key={t.label}
+                  type="button"
+                  role="radio"
+                  aria-checked={on}
+                  onClick={() => set("preferredTime", t.value)}
+                  className={cn(
+                    "cursor-pointer rounded-full border px-3.5 py-1.5 text-sm font-medium transition-colors",
+                    on ? "border-accent bg-accent text-accent-fg" : "border-border bg-surface hover:bg-surface-2",
+                  )}
+                >
+                  {t.label}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        <Field label="I'm becoming someone who… (optional)" htmlFor="q-id" hint="Every time you do it is a small vote for this person.">
+          <Input id="q-id" maxLength={200} placeholder="reads every day" value={f.identityStatement} onChange={(e) => set("identityStatement", e.target.value)} />
+        </Field>
+
+        {f.title.trim() && (
+          <p className="rounded-2xl bg-accent-soft px-4 py-3 text-sm text-accent-strong">
+            {intentionSentence(f.cue, f.title, null)}
+            {f.minimumAction.trim() && ` On a hard day: ${f.minimumAction.trim().replace(/[.\s]+$/, "")}.`}
+          </p>
+        )}
+
+        <div className="flex flex-wrap items-center gap-2 border-t border-border pt-5">
+          <Button variant="accent" size="lg" loading={saving} onClick={onSave}>
+            <Check /> Create habit
+          </Button>
+          <Button variant="ghost" onClick={onFull}>
+            Design in detail <ArrowRight />
+          </Button>
+        </div>
+      </Card>
+      <Note>
+        Daily by default. Want to do less of something instead (like late-night scrolling)?{" "}
+        <Link to="/behavior/new" className="font-medium text-accent-strong hover:underline">
+          Make a plan to break a habit
+        </Link>
+        .
+      </Note>
     </div>
   );
 }

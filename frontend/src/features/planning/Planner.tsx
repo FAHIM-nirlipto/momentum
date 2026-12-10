@@ -121,7 +121,7 @@ export default function Planner() {
       <PageHeader
         eyebrow={isToday ? "Today" : date < isoDate() ? "Looking back" : "Planning ahead"}
         title={dateLabel(date)}
-        description="Choose one highlight, up to three priorities, and give your hours a shape. Adjust as the day changes."
+        description="One highlight, up to three key tasks. Time blocks are optional - use them when your day needs a shape."
         actions={
           <div className="flex items-center gap-1">
             <Button variant="outline" size="icon-sm" aria-label="Previous day" onClick={() => go(addDays(date, -1))}>
@@ -174,20 +174,6 @@ export default function Planner() {
                   <span className="font-semibold">From yesterday's review: </span>
                   {q.data.yesterdayImprove}
                 </p>
-              </Card>
-            )}
-            {q.data.estimate?.multiplier != null && (
-              <Card className="flex items-start gap-3 p-4">
-                <CalendarClock className="mt-0.5 size-5 shrink-0 text-accent-strong" aria-hidden />
-                <div className="text-sm">
-                  <p>
-                    Your tasks usually take about <span className="font-semibold">×{fmtMultiplier(q.data.estimate.multiplier)}</span> your estimate
-                    <span className="text-muted"> (based on {q.data.estimate.samples} finished tasks)</span>.
-                  </p>
-                  <p className="mt-1 text-[13px] text-muted">
-                    Almost everyone underestimates. Planning with your own track record gives a calmer, more realistic day.
-                  </p>
-                </div>
               </Card>
             )}
             <PlanForm day={q.data} onDay={setDay} />
@@ -343,7 +329,8 @@ function PlanForm({ day, onDay }: { day: PlanDay; onDay: (d: PlanDay) => void })
           )}
           {multiplier != null && plannedTotal > 0 && (
             <p className="text-xs text-muted">
-              Priorities: {minutes(plannedTotal)} estimated · likely ~{minutes(adjustedTotal)} in practice.
+              Priorities: {minutes(plannedTotal)} estimated · likely ~{minutes(adjustedTotal)} in practice (your tasks usually take ×
+              {fmtMultiplier(multiplier)} your estimate - almost everyone underestimates).
             </p>
           )}
           {errs.priority1TaskId && (
@@ -353,6 +340,11 @@ function PlanForm({ day, onDay }: { day: PlanDay; onDay: (d: PlanDay) => void })
           )}
         </fieldset>
 
+        <details className="group rounded-2xl border border-border" open={!!(form.rest || form.intention) || undefined}>
+          <summary className="cursor-pointer list-none px-4 py-3 text-sm font-medium text-muted hover:text-fg [&::-webkit-details-marker]:hidden">
+            More: focus time, rest, intention <span className="font-normal">· {minutes(form.focus)} focus planned</span>
+          </summary>
+          <div className="space-y-5 border-t border-border px-4 py-4">
         <Field label="Planned focus time" htmlFor="plan-focus" error={errs.plannedFocusMinutes} hint={`${minutes(form.focus)} of deep work. Realistic beats heroic.`}>
           <div className="flex flex-wrap items-center gap-2">
             <Input
@@ -385,6 +377,8 @@ function PlanForm({ day, onDay }: { day: PlanDay; onDay: (d: PlanDay) => void })
             <Input id="plan-intention" maxLength={300} value={form.intention} placeholder="e.g. Start before checking messages" onChange={(e) => setForm({ ...form, intention: e.target.value })} />
           </Field>
         </div>
+          </div>
+        </details>
 
         <div className="flex flex-wrap items-center gap-2 border-t border-border pt-4">
           {committed ? (

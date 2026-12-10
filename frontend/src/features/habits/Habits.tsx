@@ -2,16 +2,15 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
-import { CalendarClock, Check, ChevronDown, ChevronRight, Heart, Leaf, Lightbulb, MapPin, Plus, RotateCcw, Sprout, Undo2, X } from "lucide-react";
+import { ChevronDown, ChevronRight, Heart, Leaf, Lightbulb, MapPin, Plus, X } from "lucide-react";
 import { http } from "@/lib/api";
-import type { Habit, HabitKind, HabitLogStatus } from "@/lib/types";
+import type { Habit, HabitKind } from "@/lib/types";
 import { daysFromMask, minuteToTime, shortDate } from "@/lib/format";
-import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Card, CardHeader, EmptyState, ErrorState, PageHeader, Pill, ProgressBar, Segmented, Skeleton, Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/misc";
 import { Note, chart, chartAxis, chartTooltip } from "@/components/layout/Shared";
-import { LogDialog, STATUS_META, fetchHabits, statusLabel, useLogHabit, type LogTarget } from "./habitUi";
-import { Celebrate, PopIn } from "./Celebrate";
+import { LogDialog, fetchHabits, type LogTarget } from "./habitUi";
+import { DAY_PARTS, HabitCheckRow, Last7, dayPart } from "./HabitCheckRow";
 
 interface AnalyticsRow {
   id: string;
@@ -38,22 +37,6 @@ function scheduleText(h: Habit) {
   if (h.schedule === "DAILY") return "Every day";
   if (h.schedule === "WEEKLY_TIMES") return `${h.timesPerWeek ?? "?"}x per week`;
   return daysFromMask(h.daysMask);
-}
-
-function Last7({ h }: { h: Habit }) {
-  if (!h.last7) return null;
-  return (
-    <div className="flex items-center gap-1" aria-label="Last 7 days">
-      {h.last7.map((d) => (
-        <span
-          key={d.date}
-          title={`${shortDate(d.date)}: ${statusLabel(d.status, h.kind)}`}
-          className={cn("size-3 rounded-full", d.status ? STATUS_META[d.status].cell : "border border-border bg-surface-2")}
-        />
-      ))}
-      <span className="sr-only">{h.last7.map((d) => `${shortDate(d.date)} ${statusLabel(d.status, h.kind)}`).join(", ")}</span>
-    </div>
-  );
 }
 
 function StatsLine({ h }: { h: Habit }) {
@@ -95,112 +78,6 @@ function DesignHints({ h }: { h: Habit }) {
   );
 }
 
-const CELEBRATE: HabitLogStatus[] = ["DONE", "PARTIAL"];
-
-function TodayRow({
-  h,
-  date,
-  onOpen,
-  burst,
-  onCelebrate,
-}: {
-  h: Habit;
-  date: string;
-  onOpen: (t: LogTarget) => void;
-  /** Changes each time this habit should play the celebration (0 = none). */
-  burst: number;
-  onCelebrate: (id: string) => void;
-}) {
-  const { log, remove, pending } = useLogHabit();
-  const reduce = h.kind === "REDUCE";
-  const base: Omit<LogTarget, "status"> = { habitId: h.id, title: h.title, kind: h.kind, minimumAction: h.minimumAction, date };
-  const quick = (status: HabitLogStatus) =>
-    log(h.id, { date, status })
-      .then(() => {
-        if (CELEBRATE.includes(status)) onCelebrate(h.id);
-      })
-      .catch(() => undefined);
-  const busy = pending !== null;
-  const celebrating = burst > 0 && !!h.todayStatus && CELEBRATE.includes(h.todayStatus);
-
-  return (
-    <li className="rounded-2xl border border-border bg-surface p-4">
-      <div className="flex items-start justify-between gap-3">
-        <div className="min-w-0">
-          {h.stackAfterTitle && <p className="text-xs text-muted">after {h.stackAfterTitle}</p>}
-          <Link to={`/habits/${h.id}`} className="font-semibold hover:underline">
-            {h.title}
-          </Link>
-          {h.cue && <p className="mt-0.5 text-sm text-muted">{h.cue}</p>}
-          <DesignHints h={h} />
-        </div>
-        <Last7 h={h} />
-      </div>
-
-      {h.missedYesterday && !h.todayStatus && (
-        <p className="mt-3 rounded-2xl bg-accent-soft px-3 py-2 text-sm text-accent-strong">
-          Yesterday didn't happen - that's normal. Today is a good day to get back on track
-          {h.recoveryPlan ? `: ${h.recoveryPlan}` : h.minimumAction ? `. Even the small version counts: ${h.minimumAction}` : "."}
-        </p>
-      )}
-
-      {h.todayStatus ? (
-        <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
-          <span className={cn("inline-flex items-center gap-1.5 text-sm font-medium", STATUS_META[h.todayStatus].text)}>
-            <span className="relative inline-flex">
-              <Check className="size-4" aria-hidden />
-              {celebrating && <Celebrate key={burst} tone={h.todayStatus === "PARTIAL" ? "spark" : "success"} />}
-            </span>
-            <PopIn key={burst} play={celebrating}>
-              {statusLabel(h.todayStatus, h.kind)}
-            </PopIn>
-          </span>
-          <div className="flex gap-1">
-            <Button size="sm" variant="ghost" onClick={() => onOpen({ ...base, status: h.todayStatus!, existing: true })}>
-              Change
-            </Button>
-            <Button size="sm" variant="ghost" loading={pending === h.id + "DELETE"} disabled={busy} onClick={() => remove(h.id, date).catch(() => undefined)}>
-              <Undo2 aria-hidden /> Undo
-            </Button>
-          </div>
-        </div>
-      ) : (
-        <div className="mt-3 flex flex-wrap gap-2">
-          <Button size="sm" variant="accent" loading={pending === h.id + "DONE"} disabled={busy} onClick={() => quick("DONE")}>
-            <Check aria-hidden /> {reduce ? "Kept within plan" : "Done"}
-          </Button>
-          {reduce ? (
-            <Button size="sm" variant="outline" disabled={busy} onClick={() => onOpen({ ...base, status: "SLIP" })}>
-              Slipped
-            </Button>
-          ) : (
-            <Button
-              size="sm"
-              variant="secondary"
-              loading={pending === h.id + "PARTIAL"}
-              disabled={busy}
-              title={h.minimumAction ?? undefined}
-              onClick={() => quick("PARTIAL")}
-            >
-              <Sprout aria-hidden /> Small version
-            </Button>
-          )}
-          <Button size="sm" variant="ghost" loading={pending === h.id + "SKIPPED"} disabled={busy} onClick={() => quick("SKIPPED")}>
-            Rest day
-          </Button>
-          <Button size="sm" variant="ghost" disabled={busy} onClick={() => onOpen({ ...base, status: "MISSED" })}>
-            Missed
-          </Button>
-          <Button size="sm" variant="ghost" disabled={busy} onClick={() => onOpen({ ...base, status: "RESCHEDULED" })}>
-            <CalendarClock aria-hidden /> Move
-          </Button>
-        </div>
-      )}
-      {!reduce && h.minimumAction && !h.todayStatus && <p className="mt-2 text-xs text-muted">Small version: {h.minimumAction}</p>}
-    </li>
-  );
-}
-
 function HabitCard({ h }: { h: Habit }) {
   return (
     <Link to={`/habits/${h.id}`} className="block rounded-2xl border border-border bg-surface p-4 transition-colors hover:bg-surface-2">
@@ -228,9 +105,7 @@ function HabitsTab() {
   const q = useQuery({ queryKey: ["habits"], queryFn: fetchHabits });
   const [target, setTarget] = useState<LogTarget | null>(null);
   const [showPaused, setShowPaused] = useState(false);
-  const [burst, setBurst] = useState<{ id: string; n: number } | null>(null);
   const [hintHidden, setHintHidden] = useState(false);
-  const celebrate = (id: string) => setBurst((b) => ({ id, n: (b?.n ?? 0) + 1 }));
 
   if (q.isLoading)
     return (
@@ -281,17 +156,28 @@ function HabitsTab() {
           <div>
             <h2 className="text-[15px] font-semibold">Today</h2>
             <p className="text-sm text-muted">
-              {dueToday === 0 ? "Nothing scheduled today." : `${doneToday} of ${dueToday} kept so far. Order follows your habit stacks.`}
+              {dueToday === 0 ? "Nothing scheduled today." : `${doneToday} of ${dueToday} kept so far. Tap the circle when it's done.`}
             </p>
           </div>
           {dueToday > 0 && <ProgressBar value={(doneToday / dueToday) * 100} className="w-40" label="Habits kept today" />}
         </div>
         {due.length > 0 ? (
-          <ul className="mt-4 space-y-3">
-            {due.map((h) => (
-              <TodayRow key={h.id} h={h} date={date} onOpen={setTarget} burst={burst?.id === h.id ? burst.n : 0} onCelebrate={celebrate} />
-            ))}
-          </ul>
+          <div className="mt-4 space-y-4">
+            {DAY_PARTS.map((part) => {
+              const rows = due.filter((h) => dayPart(h) === part.key);
+              if (rows.length === 0) return null;
+              return (
+                <section key={part.key} aria-label={part.label}>
+                  <h3 className="mb-2 text-xs font-semibold uppercase tracking-[0.12em] text-muted">{part.label}</h3>
+                  <ul className="space-y-2">
+                    {rows.map((h) => (
+                      <HabitCheckRow key={h.id} h={h} date={date} onOpen={setTarget} />
+                    ))}
+                  </ul>
+                </section>
+              );
+            })}
+          </div>
         ) : (
           <p className="mt-4 text-sm text-muted">A free day for your habits. Rest is part of the routine.</p>
         )}
@@ -348,7 +234,7 @@ function HabitsTab() {
         Consistency is the share of scheduled days you kept over the last 30 days (the small version counts as half). "Back on track" is how often
         a missed day was followed by doing the habit again. Both come from your logs.
       </Note>
-      <LogDialog target={target} onClose={() => setTarget(null)} onLogged={(id, s) => CELEBRATE.includes(s) && celebrate(id)} />
+      <LogDialog target={target} onClose={() => setTarget(null)} />
     </div>
   );
 }
@@ -484,18 +370,11 @@ export default function Habits() {
         title="Small actions, repeated"
         description="Showing up matters more than perfect days. Missed a day? Just get back on track next time."
         actions={
-          <>
-            <Button asChild variant="outline">
-              <Link to="/behavior">
-                <RotateCcw aria-hidden /> Behaviour plans
-              </Link>
-            </Button>
-            <Button asChild variant="accent">
-              <Link to="/habits/new">
-                <Plus aria-hidden /> New habit
-              </Link>
-            </Button>
-          </>
+          <Button asChild variant="accent">
+            <Link to="/habits/new">
+              <Plus aria-hidden /> New habit
+            </Link>
+          </Button>
         }
       />
       <Tabs defaultValue="habits" className="space-y-6">

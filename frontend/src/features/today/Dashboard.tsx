@@ -1,33 +1,42 @@
+import { useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Bar, BarChart, Cell, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import {
   ArrowRight,
   BookOpen,
-  CalendarPlus,
   Check,
   CheckCircle2,
+  ChevronDown,
   Circle,
   Clock,
   CornerDownRight,
   Repeat,
   Lightbulb,
   Moon,
+  Pencil,
   Play,
+  Plus,
   Sparkles,
   SkipForward,
+  Sprout,
   Target,
   Timer,
+  Trophy,
 } from "lucide-react";
 import { toast } from "sonner";
-import { http } from "@/lib/api";
-import type { Dashboard as DashboardData, TimeBlock } from "@/lib/types";
+import { ApiError, errorMessage, http } from "@/lib/api";
+import type { Dashboard as DashboardData, FocusSession, PlanDay, Task, TimeBlock } from "@/lib/types";
 import { useAction, useNow } from "@/lib/hooks";
 import { KIND_LABELS, LEVEL_LABELS, PACE_LABELS, dateLabel, label, minuteToTime, minutes } from "@/lib/format";
+import { useAuth } from "@/stores/auth";
 import { Button } from "@/components/ui/button";
-import { Card, CardHeader, EmptyState, ErrorState, PageHeader, Pill, ProgressBar, Skeleton } from "@/components/ui/misc";
+import { Input } from "@/components/ui/input";
+import { Card, CardHeader, EmptyState, ErrorState, Pill, ProgressBar, Skeleton } from "@/components/ui/misc";
 import { Note, chart, chartAxis, chartTooltip } from "@/components/layout/Shared";
 import { cn } from "@/lib/utils";
+import { LogDialog, fetchHabits, type LogTarget } from "@/features/habits/habitUi";
+import { DAY_PARTS, HabitCheckRow, dayPart } from "@/features/habits/HabitCheckRow";
 
 const INVALIDATE_ALL = [["dashboard"], ["plan"], ["tasks"], ["habits"], ["coach"]];
 
@@ -38,66 +47,65 @@ function greeting(hour: number) {
   return "Good evening";
 }
 
+/**
+ * Today is a guided day, not a dashboard: Plan (one highlight + up to three key tasks, Powerful Focus day 7) ->
+ * Do (one obvious next step, one tap to start - Atomic Habits ch. 12) -> Close (two-minute evening review).
+ * Charts and secondary numbers wait below, only in Advanced mode.
+ */
 export default function Dashboard() {
   const q = useQuery({ queryKey: ["dashboard"], queryFn: () => http.get<DashboardData>("/dashboard") });
   const now = useNow(60_000);
   const hour = new Date(now).getHours();
+  const [editingPlan, setEditingPlan] = useState(false);
 
   if (q.isPending) return <DashboardSkeleton />;
   if (q.isError || !q.data) {
     return (
-      <div>
-        <PageHeader title="Today" />
-        <Card>
-          <ErrorState message="We couldn't load your day right now." onRetry={() => q.refetch()} />
-        </Card>
-      </div>
+      <Card>
+        <ErrorState message="We couldn't load your day right now." onRetry={() => q.refetch()} />
+      </Card>
     );
   }
 
   const d = q.data;
   const advanced = d.mode === "ADVANCED";
   const firstName = d.name?.split(" ")[0];
+  const planned = !!d.plan?.committedAt && !!d.plan.mainOutcome;
+  const showPlanner = !planned || editingPlan;
 
   return (
     <div className="space-y-6">
-      <PageHeader
-        eyebrow={dateLabel(d.date)}
-        title={`${greeting(hour)}${firstName ? `, ${firstName}` : ""}`}
-        description={d.vision ? <>Your vision: <span className="text-fg">{d.vision}</span></> : "One clear outcome, a little focus, and the habits that matter."}
-        actions={
-          <Button variant="outline" size="sm" asChild>
-            <Link to="/planner">
-              <CalendarPlus /> Planner
-            </Link>
-          </Button>
-        }
-      />
+      <header className="space-y-4">
+        <div>
+          <p className="text-xs font-semibold uppercase tracking-[0.14em] text-accent-strong">{dateLabel(d.date)}</p>
+          <h1 className="mt-1 font-display text-3xl leading-tight tracking-tight sm:text-[2.1rem]">
+            {greeting(hour)}
+            {firstName ? `, ${firstName}` : ""}
+          </h1>
+          {d.vision && (
+            <p className="mt-1 text-[15px] text-muted">
+              Becoming: <span className="text-fg">{d.vision}</span>
+            </p>
+          )}
+        </div>
+        <DayRhythm d={d} planned={planned} onPlan={() => setEditingPlan(true)} />
+      </header>
 
-      {!d.eveningReviewDone && hour >= 18 && (
-        <Card className="flex flex-wrap items-center justify-between gap-3 bg-info-soft p-5">
-          <div className="flex items-start gap-3">
-            <Moon className="mt-0.5 size-5 text-info" aria-hidden />
-            <div>
-              <p className="font-semibold">Ready to close the day?</p>
-              <p className="text-sm text-muted">A two-minute evening review helps tomorrow start easier.</p>
-            </div>
-          </div>
-          <Button variant="accent" size="sm" asChild>
-            <Link to="/review/daily">Start evening review</Link>
-          </Button>
-        </Card>
+      {showPlanner ? (
+        <MorningPlan d={d} onDone={() => setEditingPlan(false)} onCancel={planned ? () => setEditingPlan(false) : undefined} />
+      ) : (
+        <NextStep d={d} hour={hour} />
       )}
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
-        <div className="space-y-4 lg:col-span-2">
-          <PlanCard d={d} />
+        <div className="min-w-0 space-y-4 lg:col-span-2">
+          {!showPlanner && <KeyTasks d={d} onEdit={() => setEditingPlan(true)} />}
+          <HabitsToday />
           {advanced && <NowCard d={d} />}
-          <HabitsCard d={d} />
           {advanced && d.learning.length > 0 && <LearningCard d={d} />}
         </div>
-        <div className="space-y-4">
-          <FocusCard d={d} />
+        <div className="min-w-0 space-y-4">
+          <FocusStat d={d} />
           {d.reviewsDue > 0 && (
             <Link
               to="/academy"
@@ -107,10 +115,8 @@ export default function Dashboard() {
                 <Repeat className="size-4" aria-hidden />
               </span>
               <span className="min-w-0 flex-1">
-                <span className="block text-sm font-medium">Spaced review due</span>
-                <span className="block text-xs text-muted">
-                  {d.reviewsDue} {d.reviewsDue === 1 ? "item is" : "items are"} ready - a quick recall now helps it stick.
-                </span>
+                <span className="block text-sm font-medium">{d.reviewsDue} quick recall{d.reviewsDue === 1 ? "" : "s"} ready</span>
+                <span className="block text-xs text-muted">Two minutes of recall now helps it stick.</span>
               </span>
               <ArrowRight className="size-4 shrink-0 text-muted" aria-hidden />
             </Link>
@@ -131,167 +137,557 @@ export default function Dashboard() {
 
       {!advanced && (
         <Note className="text-center">
-          You're on the simple dashboard. Switch to Advanced in{" "}
-          <Link to="/settings" className="font-medium text-accent-strong hover:underline">
-            settings
+          Today shows only what you need right now. Charts for time, goals and learning are in{" "}
+          <Link to="/analytics" className="font-medium text-accent-strong hover:underline">
+            Insights
           </Link>{" "}
-          to also see time, goals, learning and weekly focus here.
+          (or switch Today to Advanced in{" "}
+          <Link to="/settings/preferences" className="font-medium text-accent-strong hover:underline">
+            settings
+          </Link>
+          ).
         </Note>
       )}
     </div>
   );
 }
 
-// ---------------------------------------------------------------- plan
+// ---------------------------------------------------------------- day rhythm (plan -> do -> close)
 
-function PlanCard({ d }: { d: DashboardData }) {
+function DayRhythm({ d, planned, onPlan }: { d: DashboardData; planned: boolean; onPlan: () => void }) {
+  const doneTasks = d.priorities.filter((t) => t.status === "DONE").length;
+  const steps = [
+    { n: 1, title: "Plan", detail: planned ? "Done" : "1 minute", done: planned, onClick: onPlan, to: undefined as string | undefined },
+    {
+      n: 2,
+      title: "Do",
+      detail: d.priorities.length ? `${doneTasks}/${d.priorities.length} key tasks` : `${minutes(d.focusDoneMinutes)} focused`,
+      done: d.priorities.length > 0 && doneTasks === d.priorities.length,
+      to: "/focus",
+    },
+    { n: 3, title: "Close", detail: d.eveningReviewDone ? "Done" : "2 minutes", done: d.eveningReviewDone, to: "/review/daily" },
+  ];
+  return (
+    <ol className="grid grid-cols-3 gap-2" aria-label="Your day">
+      {steps.map((s) => {
+        const inner = (
+          <>
+            <span
+              className={cn(
+                "flex size-7 shrink-0 items-center justify-center rounded-full text-xs font-bold",
+                s.done ? "bg-success text-white" : "bg-surface-2 text-muted",
+              )}
+            >
+              {s.done ? <Check className="size-4" strokeWidth={3} /> : s.n}
+            </span>
+            <span className="min-w-0">
+              <span className="block text-sm font-semibold leading-tight">{s.title}</span>
+              <span className="block truncate text-xs text-muted">{s.detail}</span>
+            </span>
+          </>
+        );
+        const cls = "flex w-full items-center gap-2.5 rounded-2xl border border-border bg-surface px-3 py-2.5 text-left transition-colors hover:bg-surface-2";
+        return (
+          <li key={s.n}>
+            {s.to ? (
+              <Link to={s.to} className={cls}>
+                {inner}
+              </Link>
+            ) : (
+              <button type="button" onClick={s.onClick} className={cn(cls, "cursor-pointer")}>
+                {inner}
+              </button>
+            )}
+          </li>
+        );
+      })}
+    </ol>
+  );
+}
+
+// ---------------------------------------------------------------- morning plan (inline, one minute)
+
+function MorningPlan({ d, onDone, onCancel }: { d: DashboardData; onDone: () => void; onCancel?: () => void }) {
+  const qc = useQueryClient();
+  const open = useQuery({ queryKey: ["tasks", "OPEN"], queryFn: () => http.get<Task[]>("/tasks", { view: "OPEN" }) });
+  const [outcome, setOutcome] = useState(d.plan?.mainOutcome ?? "");
+  const [picked, setPicked] = useState<string[]>(() =>
+    [d.plan?.priority1TaskId, d.plan?.priority2TaskId, d.plan?.priority3TaskId].filter((x): x is string => !!x),
+  );
+  const [newTask, setNewTask] = useState("");
+  const [adding, setAdding] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const options = useMemo(() => {
+    const map = new Map<string, Task>();
+    d.priorities.forEach((t) => map.set(t.id, t));
+    (open.data ?? []).forEach((t) => map.set(t.id, t));
+    return [...map.values()].filter((t) => t.status !== "DONE" || picked.includes(t.id)).slice(0, 12);
+  }, [open.data, d.priorities, picked]);
+
+  const toggle = (id: string) =>
+    setPicked((p) => (p.includes(id) ? p.filter((x) => x !== id) : p.length >= 3 ? p : [...p, id]));
+
+  async function addTask(e: React.FormEvent) {
+    e.preventDefault();
+    const title = newTask.trim();
+    if (!title) return;
+    setAdding(true);
+    try {
+      const t = await http.post<Task>("/tasks", { title: title.slice(0, 200), priority: 1, scheduledDate: d.date });
+      qc.setQueryData<Task[]>(["tasks", "OPEN"], (old) => [t, ...(old ?? [])]);
+      void qc.invalidateQueries({ queryKey: ["tasks"] });
+      setPicked((p) => (p.length >= 3 ? p : [...p, t.id]));
+      setNewTask("");
+    } catch (err) {
+      toast.error(errorMessage(err));
+    } finally {
+      setAdding(false);
+    }
+  }
+
+  const commit = useAction(
+    () =>
+      http.put<PlanDay>(`/plans/day/${d.date}?commit=true`, {
+        mainOutcome: outcome.trim() || null,
+        priority1TaskId: picked[0] ?? null,
+        priority2TaskId: picked[1] ?? null,
+        priority3TaskId: picked[2] ?? null,
+        plannedFocusMinutes: d.plan?.plannedFocusMinutes ?? 120,
+        restNote: d.plan?.restNote ?? null,
+        intention: d.plan?.intention ?? null,
+      }),
+    { invalidate: INVALIDATE_ALL, success: "Your day is set. Start with the first step.", onSuccess: onDone },
+  );
+
+  const submit = () => {
+    if (!outcome.trim()) {
+      setError("Write one thing that would make today a win.");
+      document.getElementById("plan-outcome")?.focus();
+      return;
+    }
+    setError(null);
+    commit.mutate(undefined);
+  };
+
+  return (
+    <Card className="overflow-hidden border-accent/20">
+      <div className="bg-accent-soft/60 px-5 py-4 sm:px-6">
+        <p className="text-xs font-semibold uppercase tracking-[0.14em] text-accent-strong">Step 1 · Plan your day</p>
+        <p className="mt-0.5 text-sm text-muted">Decide once now, so you don't have to keep deciding all day.</p>
+      </div>
+      <div className="space-y-6 px-5 py-5 sm:px-6">
+        <div className="space-y-2">
+          <label htmlFor="plan-outcome" className="block font-display text-xl leading-snug">
+            What would make today a win?
+          </label>
+          <Input
+            id="plan-outcome"
+            value={outcome}
+            maxLength={300}
+            autoFocus={!d.plan?.mainOutcome}
+            placeholder="e.g. Login endpoint working, with tests"
+            aria-invalid={!!error}
+            onChange={(e) => setOutcome(e.target.value)}
+            onKeyDown={(e) => e.key === "Enter" && (e.preventDefault(), submit())}
+            className="h-12 text-base"
+          />
+          {error && (
+            <p role="alert" className="text-[13px] text-danger">
+              {error}
+            </p>
+          )}
+        </div>
+
+        <div className="space-y-2">
+          <p className="text-sm font-medium">
+            Key tasks <span className="font-normal text-muted">- pick up to three ({picked.length}/3)</span>
+          </p>
+          {open.isPending ? (
+            <Skeleton className="h-20" />
+          ) : (
+            <div className="flex flex-wrap gap-2">
+              {options.map((t) => {
+                const on = picked.includes(t.id);
+                const idx = picked.indexOf(t.id);
+                return (
+                  <button
+                    key={t.id}
+                    type="button"
+                    aria-pressed={on}
+                    disabled={!on && picked.length >= 3}
+                    onClick={() => toggle(t.id)}
+                    className={cn(
+                      "inline-flex max-w-full cursor-pointer items-center gap-2 rounded-full border px-3 py-1.5 text-sm transition-colors disabled:cursor-not-allowed disabled:opacity-40",
+                      on ? "border-accent bg-accent text-accent-fg" : "border-border bg-surface hover:bg-surface-2",
+                    )}
+                  >
+                    {on ? (
+                      <span className="flex size-4 items-center justify-center rounded-full bg-accent-fg/20 text-[10px] font-bold">{idx + 1}</span>
+                    ) : (
+                      <Plus className="size-3.5 shrink-0" aria-hidden />
+                    )}
+                    <span className="truncate">{t.title}</span>
+                  </button>
+                );
+              })}
+              {options.length === 0 && <p className="text-sm text-muted">No open tasks yet - add one below.</p>}
+            </div>
+          )}
+          <form onSubmit={addTask} className="flex gap-2 pt-1">
+            <Input value={newTask} maxLength={200} onChange={(e) => setNewTask(e.target.value)} placeholder="Add a new task for today…" aria-label="New task" />
+            <Button type="submit" variant="outline" loading={adding} disabled={!newTask.trim()}>
+              Add
+            </Button>
+          </form>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2">
+          <Button variant="accent" size="lg" loading={commit.isPending} onClick={submit}>
+            <Check /> Set my day
+          </Button>
+          {onCancel && (
+            <Button variant="ghost" onClick={onCancel}>
+              Cancel
+            </Button>
+          )}
+          <Link to="/planner" className="ml-auto text-sm text-muted hover:text-fg hover:underline">
+            Time blocks &amp; more options
+          </Link>
+        </div>
+      </div>
+    </Card>
+  );
+}
+
+// ---------------------------------------------------------------- next step (the one obvious action)
+
+/** Starts a focus session straight away with the user's defaults - one tap from Today to working. */
+function useQuickFocus() {
+  const qc = useQueryClient();
+  const navigate = useNavigate();
+  const settings = useAuth((s) => s.user?.settings);
+  const [busy, setBusy] = useState<string | null>(null);
+  async function start(opts: { key: string; taskId?: string | null; intention: string; minutes?: number }) {
+    setBusy(opts.key);
+    try {
+      const s = await http.post<FocusSession>("/focus/sessions", {
+        taskId: opts.taskId ?? null,
+        intention: opts.intention.slice(0, 300),
+        mode: "TIMER",
+        plannedMinutes: opts.minutes ?? settings?.defaultFocusMinutes ?? 25,
+        breakMinutes: settings?.defaultBreakMinutes ?? 5,
+        sound: settings?.focusSound ?? "NONE",
+        ritualDone: false,
+        depth: "DEEP",
+      });
+      qc.setQueryData(["focus", "current"], s);
+      void qc.invalidateQueries({ queryKey: ["dashboard"] });
+      navigate("/focus");
+    } catch (e) {
+      if (e instanceof ApiError && e.status === 409) navigate("/focus");
+      else toast.error(errorMessage(e));
+    } finally {
+      setBusy(null);
+    }
+  }
+  return { start, busy, defaultMinutes: settings?.defaultFocusMinutes ?? 25 };
+}
+
+function NextStep({ d, hour }: { d: DashboardData; hour: number }) {
+  const focus = useQuickFocus();
   const done = useAction((id: string) => http.post(`/tasks/${id}/status`, { status: "DONE" }), {
     invalidate: INVALIDATE_ALL,
-    success: "Nice - priority done",
+    success: "Done. That's real progress.",
   });
 
-  if (!d.plan) {
+  if (d.liveFocus) {
     return (
-      <Card>
-        <EmptyState
-          icon={<Target />}
-          title="No plan for today yet"
-          description="Pick one main outcome and up to three priorities. It takes about two minutes."
-          action={
-            <Button variant="accent" asChild>
-              <Link to="/planner">Plan your day</Link>
-            </Button>
-          }
-        />
-      </Card>
+      <HeroCard eyebrow="In progress" icon={<Timer />}>
+        <p className="font-display text-2xl leading-snug">{d.liveFocus.intention || d.liveFocus.taskTitle || "Focus session"}</p>
+        <div className="mt-5">
+          <Button variant="accent" size="lg" asChild>
+            <Link to="/focus">
+              <Timer /> Back to your session
+            </Link>
+          </Button>
+        </div>
+      </HeroCard>
+    );
+  }
+
+  const next = d.priorities.find((t) => t.status !== "DONE");
+  const allDone = d.priorities.length > 0 && !next;
+
+  if ((allDone || hour >= 20) && !d.eveningReviewDone && hour >= 17) {
+    return (
+      <HeroCard eyebrow="Step 3 · Close the day" icon={<Moon />} tone="info">
+        <p className="font-display text-2xl leading-snug">{allDone ? "Key tasks done. Close the loop." : "Time to wind down."}</p>
+        <p className="mt-1 text-sm text-muted">Two minutes: what went well, what to adjust, and tomorrow's first step. Then you're off.</p>
+        <div className="mt-5 flex flex-wrap gap-2">
+          <Button variant="accent" size="lg" asChild>
+            <Link to="/review/daily">
+              <Moon /> Close the day
+            </Link>
+          </Button>
+        </div>
+      </HeroCard>
+    );
+  }
+
+  if (next) {
+    return (
+      <HeroCard eyebrow="Your next step" icon={<Target />}>
+        {d.resumeHint && d.resumeHint.taskId === next.id && (
+          <p className="mb-2 flex items-start gap-1.5 text-sm text-accent-strong">
+            <CornerDownRight className="mt-0.5 size-4 shrink-0" aria-hidden /> Last time: {d.resumeHint.parkNote}
+          </p>
+        )}
+        <p className="font-display text-2xl leading-snug">{next.title}</p>
+        <p className="mt-1 text-sm text-muted">
+          Toward today's win: <span className="text-fg">{d.plan?.mainOutcome}</span>
+          {next.estimateMinutes ? ` · about ${minutes(next.estimateMinutes)}` : ""}
+        </p>
+        <div className="mt-5 flex flex-wrap items-center gap-2">
+          <Button
+            variant="accent"
+            size="lg"
+            loading={focus.busy === "main"}
+            disabled={!!focus.busy}
+            onClick={() => focus.start({ key: "main", taskId: next.id, intention: next.title })}
+          >
+            <Play /> Start {focus.defaultMinutes}-min focus
+          </Button>
+          <Button
+            variant="secondary"
+            size="lg"
+            loading={focus.busy === "tiny"}
+            disabled={!!focus.busy}
+            onClick={() => focus.start({ key: "tiny", taskId: next.id, intention: `Just start: ${next.title}`, minutes: 2 })}
+            title="Too big to start? Do two minutes. Starting is the hard part."
+          >
+            <Sprout /> Just 2 minutes
+          </Button>
+          <Button variant="ghost" loading={done.isPending} onClick={() => done.mutate(next.id)}>
+            <Check /> Mark done
+          </Button>
+          <Link to={`/focus?task=${next.id}`} className="text-sm text-muted hover:text-fg hover:underline">
+            Other options
+          </Link>
+        </div>
+      </HeroCard>
     );
   }
 
   return (
-    <Card className="pb-5">
-      <CardHeader
-        title="Today's plan"
-        description={d.plan.committedAt ? "Committed" : "Draft - review and commit it in the planner"}
-        action={
-          <Button variant="ghost" size="sm" asChild>
-            <Link to="/planner">Open</Link>
-          </Button>
-        }
-      />
-      <div className="space-y-4 px-5 pt-4">
-        <div className="rounded-2xl bg-accent-soft p-4">
-          <p className="text-xs font-semibold uppercase tracking-wide text-accent-strong">Today's highlight</p>
-          <p className="mt-1 font-display text-xl leading-snug">{d.plan.mainOutcome || "Not set yet"}</p>
+    <HeroCard eyebrow={allDone ? "All key tasks done" : "Today's win"} icon={allDone ? <Trophy /> : <Target />} tone={allDone ? "success" : "accent"}>
+      <p className="font-display text-2xl leading-snug">{d.plan?.mainOutcome}</p>
+      <p className="mt-1 text-sm text-muted">
+        {allDone ? "That's a good day's work. Rest counts too - or keep going if you have energy." : "No key tasks picked. Work straight on the win."}
+      </p>
+      <div className="mt-5 flex flex-wrap gap-2">
+        <Button
+          variant={allDone ? "secondary" : "accent"}
+          size="lg"
+          loading={focus.busy === "win"}
+          disabled={!!focus.busy}
+          onClick={() => focus.start({ key: "win", intention: d.plan?.mainOutcome ?? "Focus session" })}
+        >
+          <Play /> {allDone ? "One more focus session" : `Start ${focus.defaultMinutes}-min focus`}
+        </Button>
+      </div>
+    </HeroCard>
+  );
+}
+
+function HeroCard({
+  eyebrow,
+  icon,
+  tone = "accent",
+  children,
+}: {
+  eyebrow: string;
+  icon: React.ReactNode;
+  tone?: "accent" | "info" | "success";
+  children: React.ReactNode;
+}) {
+  const tones = {
+    accent: "bg-accent-soft text-accent-strong",
+    info: "bg-info-soft text-info",
+    success: "bg-success-soft text-success",
+  };
+  return (
+    <Card className="relative overflow-hidden p-5 sm:p-7">
+      <div className="flex items-start gap-4">
+        <span className={cn("hidden size-12 shrink-0 items-center justify-center rounded-2xl sm:flex [&_svg]:size-6", tones[tone])} aria-hidden>
+          {icon}
+        </span>
+        <div className="min-w-0 flex-1">
+          <p className="mb-1 text-xs font-semibold uppercase tracking-[0.14em] text-accent-strong">{eyebrow}</p>
+          {children}
         </div>
-        {d.priorities.length === 0 ? (
-          <p className="text-sm text-muted">
-            No priority tasks chosen.{" "}
-            <Link to="/planner" className="font-medium text-accent-strong hover:underline">
-              Choose up to three
-            </Link>
-          </p>
-        ) : (
-          <ul className="space-y-2">
-            {d.priorities.map((t, i) => {
-              const isDone = t.status === "DONE";
-              return (
-                <li key={t.id} className="flex items-center gap-3 rounded-2xl border border-border p-3">
-                  <button
-                    type="button"
-                    disabled={isDone || done.isPending}
-                    onClick={() => done.mutate(t.id)}
-                    aria-label={isDone ? `${t.title} is done` : `Mark ${t.title} done`}
-                    className="cursor-pointer rounded-full text-muted hover:text-success disabled:cursor-default"
-                  >
-                    {isDone ? <CheckCircle2 className="size-6 text-success" /> : <Circle className="size-6" />}
-                  </button>
-                  <div className="min-w-0 flex-1">
-                    <p className={cn("truncate font-medium", isDone && "text-muted line-through")}>
-                      <span className="mr-1.5 text-xs text-muted">{i + 1}.</span>
-                      {t.title}
-                    </p>
-                    {(t.goalTitle || t.estimateMinutes) && (
-                      <p className="truncate text-xs text-muted">
-                        {t.goalTitle}
-                        {t.goalTitle && t.estimateMinutes ? " · " : ""}
-                        {t.estimateMinutes ? `~${minutes(t.estimateMinutes)}` : ""}
-                      </p>
-                    )}
-                  </div>
-                  {!isDone && (
-                    <Button variant="ghost" size="icon-sm" asChild>
-                      <Link to={`/focus?task=${t.id}`} aria-label={`Focus on ${t.title}`}>
-                        <Play />
-                      </Link>
-                    </Button>
-                  )}
-                </li>
-              );
-            })}
-          </ul>
-        )}
       </div>
     </Card>
   );
 }
 
-// ---------------------------------------------------------------- focus
+// ---------------------------------------------------------------- key tasks
 
-function FocusCard({ d }: { d: DashboardData }) {
+function KeyTasks({ d, onEdit }: { d: DashboardData; onEdit: () => void }) {
+  const done = useAction((id: string) => http.post(`/tasks/${id}/status`, { status: "DONE" }), {
+    invalidate: INVALIDATE_ALL,
+    success: "Nice - key task done",
+  });
+  return (
+    <Card className="pb-5">
+      <CardHeader
+        title="Today's plan"
+        description={<>Win: <span className="text-fg">{d.plan?.mainOutcome}</span></>}
+        action={
+          <Button variant="ghost" size="sm" onClick={onEdit}>
+            <Pencil /> Edit
+          </Button>
+        }
+      />
+      {d.priorities.length === 0 ? (
+        <p className="px-5 pt-3 text-sm text-muted">
+          No key tasks. That's fine - or{" "}
+          <button type="button" onClick={onEdit} className="cursor-pointer font-medium text-accent-strong hover:underline">
+            pick up to three
+          </button>
+          .
+        </p>
+      ) : (
+        <ul className="space-y-2 px-5 pt-4">
+          {d.priorities.map((t, i) => {
+            const isDone = t.status === "DONE";
+            return (
+              <li key={t.id} className="flex items-center gap-3 rounded-2xl border border-border px-3 py-2.5">
+                <button
+                  type="button"
+                  disabled={isDone || done.isPending}
+                  onClick={() => done.mutate(t.id)}
+                  aria-label={isDone ? `${t.title} is done` : `Mark ${t.title} done`}
+                  className="cursor-pointer rounded-full text-muted hover:text-success disabled:cursor-default"
+                >
+                  {isDone ? <CheckCircle2 className="size-6 text-success" /> : <Circle className="size-6" />}
+                </button>
+                <div className="min-w-0 flex-1">
+                  <p className={cn("truncate font-medium", isDone && "text-muted line-through")}>
+                    <span className="mr-1.5 text-xs text-muted">{i + 1}.</span>
+                    {t.title}
+                  </p>
+                  {(t.goalTitle || t.estimateMinutes) && (
+                    <p className="truncate text-xs text-muted">
+                      {t.goalTitle}
+                      {t.goalTitle && t.estimateMinutes ? " · " : ""}
+                      {t.estimateMinutes ? `~${minutes(t.estimateMinutes)}` : ""}
+                    </p>
+                  )}
+                </div>
+                {!isDone && (
+                  <Button variant="ghost" size="icon-sm" asChild>
+                    <Link to={`/focus?task=${t.id}`} aria-label={`Focus on ${t.title}`}>
+                      <Play />
+                    </Link>
+                  </Button>
+                )}
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </Card>
+  );
+}
+
+// ---------------------------------------------------------------- focus stat
+
+function FocusStat({ d }: { d: DashboardData }) {
   const planned = d.plan?.plannedFocusMinutes ?? 0;
   const pct = planned > 0 ? (d.focusDoneMinutes / planned) * 100 : 0;
   return (
     <Card className="p-5">
-      {d.liveFocus ? (
-        <div className="space-y-3">
-          <Pill className="bg-success-soft text-success">
-            <span className="size-1.5 animate-pulse rounded-full bg-success" /> {d.liveFocus.status === "PAUSED" ? "Paused" : "In progress"}
-          </Pill>
-          <p className="font-display text-xl leading-snug">{d.liveFocus.intention || d.liveFocus.taskTitle || "Focus session"}</p>
-          <Button variant="accent" size="lg" className="w-full" asChild>
-            <Link to="/focus">
-              <Timer /> Return to focus
-            </Link>
-          </Button>
-        </div>
-      ) : (
-        <div className="space-y-3">
-          {d.resumeHint ? (
-            <Link
-              to={d.resumeHint.taskId ? `/focus?task=${d.resumeHint.taskId}` : "/focus"}
-              className="block rounded-2xl bg-accent-soft p-3 text-sm transition-colors hover:bg-surface-2"
-            >
-              <span className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-accent-strong">
-                <CornerDownRight className="size-3.5" aria-hidden /> Pick up where you left off
-              </span>
-              <span className="mt-1 block break-words">{d.resumeHint.parkNote}</span>
-              {d.resumeHint.taskTitle && <span className="mt-0.5 block truncate text-xs text-muted">{d.resumeHint.taskTitle}</span>}
-            </Link>
-          ) : (
-            <p className="text-sm text-muted">Ready when you are.</p>
-          )}
-          <Button variant="accent" size="lg" className="h-14 w-full text-base" asChild>
-            <Link to={d.priorities.find((t) => t.status !== "DONE") ? `/focus?task=${d.priorities.find((t) => t.status !== "DONE")!.id}` : "/focus"}>
-              <Play /> Start focus
-            </Link>
-          </Button>
-        </div>
-      )}
-      <div className="mt-4 space-y-1.5">
-        <div className="flex items-baseline justify-between text-sm">
-          <span className="text-muted">Time in focus sessions today</span>
-          <span className="font-semibold tabular">
-            {minutes(d.focusDoneMinutes)}
-            {planned > 0 && <span className="font-normal text-muted"> / {minutes(planned)}</span>}
-          </span>
-        </div>
-        {planned > 0 && <ProgressBar value={pct} label="Focus time against plan" />}
+      <div className="flex items-baseline justify-between gap-2">
+        <p className="text-sm text-muted">Focus today</p>
+        <Link to="/focus/history" className="text-xs text-muted hover:text-fg hover:underline">
+          Sessions
+        </Link>
       </div>
+      <p className="mt-1 font-display text-3xl font-semibold tabular">
+        {minutes(d.focusDoneMinutes)}
+        {planned > 0 && <span className="ml-1 text-base font-normal text-muted">/ {minutes(planned)}</span>}
+      </p>
+      {planned > 0 && <ProgressBar className="mt-3" value={pct} label="Focus time against plan" />}
+      {!d.liveFocus && (
+        <Button variant="outline" size="sm" className="mt-4 w-full" asChild>
+          <Link to="/focus">
+            <Timer /> Start a session
+          </Link>
+        </Button>
+      )}
+      <Note className="mt-2">Time in focus sessions - your own rating says how it went.</Note>
     </Card>
   );
 }
 
-// ---------------------------------------------------------------- now / next block
+// ---------------------------------------------------------------- habits (grouped by time of day, one tap each)
+
+function HabitsToday() {
+  const q = useQuery({ queryKey: ["habits"], queryFn: fetchHabits });
+  const [target, setTarget] = useState<LogTarget | null>(null);
+  if (q.isPending) return <Skeleton className="h-48 rounded-3xl" />;
+  if (q.isError || !q.data) return <Card><ErrorState message="Couldn't load habits." onRetry={() => q.refetch()} /></Card>;
+  const due = q.data.habits.filter((h) => h.status === "ACTIVE" && (h.dueToday || h.todayStatus));
+  return (
+    <Card className="pb-5">
+      <CardHeader
+        title="Habits"
+        description={due.length ? `${q.data.doneToday} of ${q.data.dueToday} kept today` : undefined}
+        action={
+          <Button variant="ghost" size="sm" asChild>
+            <Link to="/habits">All habits</Link>
+          </Button>
+        }
+      />
+      {due.length === 0 ? (
+        <EmptyState
+          className="py-8"
+          icon={<Sparkles />}
+          title={q.data.habits.length ? "Nothing due today" : "No habits yet"}
+          description={q.data.habits.length ? "A free day for your habits." : "Add one small thing you'll do after something you already do - like your morning tea."}
+          action={
+            !q.data.habits.length && (
+              <Button variant="outline" size="sm" asChild>
+                <Link to="/habits/new">Add a habit</Link>
+              </Button>
+            )
+          }
+        />
+      ) : (
+        <div className="space-y-4 px-5 pt-4">
+          {DAY_PARTS.map((part) => {
+            const rows = due.filter((h) => dayPart(h) === part.key);
+            if (!rows.length) return null;
+            return (
+              <section key={part.key} aria-label={part.label}>
+                <h3 className="mb-2 text-xs font-semibold uppercase tracking-[0.12em] text-muted">{part.label}</h3>
+                <ul className="space-y-2">
+                  {rows.map((h) => (
+                    <HabitCheckRow key={h.id} h={h} date={q.data.date} onOpen={setTarget} />
+                  ))}
+                </ul>
+              </section>
+            );
+          })}
+        </div>
+      )}
+      <LogDialog target={target} onClose={() => setTarget(null)} />
+    </Card>
+  );
+}
+
+// ---------------------------------------------------------------- now / next block (advanced)
 
 function NowCard({ d }: { d: DashboardData }) {
   const navigate = useNavigate();
@@ -356,76 +752,6 @@ function NowCard({ d }: { d: DashboardData }) {
   );
 }
 
-// ---------------------------------------------------------------- habits
-
-function HabitsCard({ d }: { d: DashboardData }) {
-  const log = useAction(
-    (v: { id: string; status: "DONE" | "PARTIAL" }) => http.post(`/habits/${v.id}/logs`, { date: d.date, status: v.status }),
-    { invalidate: [["dashboard"], ["habits"], ["habit"], ["growth"]], success: "Logged - well done" },
-  );
-  const items = d.habits.items;
-  return (
-    <Card className="pb-5">
-      <CardHeader
-        title="Habits for today"
-        description={items.length > 0 ? `${d.habits.done} of ${d.habits.due} logged` : undefined}
-        action={
-          <Button variant="ghost" size="sm" asChild>
-            <Link to="/habits">All habits</Link>
-          </Button>
-        }
-      />
-      {items.length === 0 ? (
-        <EmptyState
-          className="py-8"
-          icon={<Sparkles />}
-          title="Nothing due today"
-          description="Habits you schedule for today will show up here."
-          action={
-            <Button variant="outline" size="sm" asChild>
-              <Link to="/habits/new">Create a habit</Link>
-            </Button>
-          }
-        />
-      ) : (
-        <ul className="space-y-2 px-5 pt-4">
-          {items.map((h) => {
-            const logged = !!h.status;
-            const pending = log.isPending && log.variables?.id === h.id;
-            return (
-              <li key={h.id} className="flex flex-wrap items-center gap-3 rounded-2xl border border-border p-3">
-                <div className="min-w-0 flex-1">
-                  <Link to={`/habits/${h.id}`} className="block truncate font-medium hover:underline">
-                    {h.title}
-                  </Link>
-                  {h.minimumAction && h.kind === "BUILD" && <p className="truncate text-xs text-muted">Small version: {h.minimumAction}</p>}
-                  {h.kind === "REDUCE" && <p className="text-xs text-muted">Habit you're reducing</p>}
-                </div>
-                {logged ? (
-                  <Pill className={h.status === "DONE" ? "bg-success-soft text-success" : "bg-accent-soft text-accent-strong"}>
-                    <Check className="size-3" /> {h.status === "PARTIAL" ? "Small version" : label(h.status)}
-                  </Pill>
-                ) : (
-                  <div className="flex gap-2">
-                    {h.kind === "BUILD" && h.minimumAction && (
-                      <Button size="sm" variant="outline" disabled={pending} onClick={() => log.mutate({ id: h.id, status: "PARTIAL" })}>
-                        Small version
-                      </Button>
-                    )}
-                    <Button size="sm" variant="accent" loading={pending && log.variables?.status === "DONE"} disabled={pending} onClick={() => log.mutate({ id: h.id, status: "DONE" })}>
-                      <Check /> {h.kind === "REDUCE" ? "Kept to plan" : "Done"}
-                    </Button>
-                  </div>
-                )}
-              </li>
-            );
-          })}
-        </ul>
-      )}
-    </Card>
-  );
-}
-
 // ---------------------------------------------------------------- learning
 
 function LearningCard({ d }: { d: DashboardData }) {
@@ -475,22 +801,18 @@ function RecommendationCard({ d }: { d: DashboardData }) {
     },
   );
 
+  const [why, setWhy] = useState(false);
+
   if (!rec) {
     return (
-      <Card className="p-5">
-        <div className="flex items-start gap-3">
-          <Lightbulb className="mt-0.5 size-5 text-spark" aria-hidden />
-          <div>
-            <p className="font-semibold">No suggestion right now</p>
-            <p className="text-sm text-muted">
-              The coach looks at your patterns and suggests one small change at a time.{" "}
-              <Link to="/coach" className="font-medium text-accent-strong hover:underline">
-                Talk to the coach
-              </Link>
-            </p>
-          </div>
-        </div>
-      </Card>
+      <Link to="/coach" className="flex items-center gap-3 rounded-3xl border border-border bg-surface p-4 transition-colors hover:bg-surface-2">
+        <Lightbulb className="size-5 shrink-0 text-spark" aria-hidden />
+        <span className="min-w-0 flex-1 text-sm">
+          <span className="block font-medium">Stuck on something?</span>
+          <span className="block text-xs text-muted">The coach suggests one small change at a time.</span>
+        </span>
+        <ArrowRight className="size-4 shrink-0 text-muted" aria-hidden />
+      </Link>
     );
   }
 
@@ -498,11 +820,19 @@ function RecommendationCard({ d }: { d: DashboardData }) {
     <Card className="p-5">
       <div className="flex items-center gap-2">
         <Lightbulb className="size-4 text-spark" aria-hidden />
-        <p className="text-xs font-semibold uppercase tracking-wide text-muted">One suggestion</p>
+        <p className="text-xs font-semibold uppercase tracking-wide text-muted">One small suggestion</p>
       </div>
-      <h2 className="mt-2 text-lg font-semibold leading-snug">{rec.title}</h2>
-      <p className="mt-1 text-sm">{rec.body}</p>
-      <dl className="mt-4 space-y-3 text-sm">
+      <h2 className="mt-2 text-base font-semibold leading-snug">{rec.title}</h2>
+      <p className="mt-1 text-sm text-muted">{rec.body}</p>
+      <button
+        type="button"
+        onClick={() => setWhy((v) => !v)}
+        aria-expanded={why}
+        className="mt-2 inline-flex cursor-pointer items-center gap-1 text-xs font-medium text-muted hover:text-fg"
+      >
+        <ChevronDown className={cn("size-3.5 transition-transform", why && "rotate-180")} aria-hidden /> Why this?
+      </button>
+      <dl className={cn("mt-3 space-y-3 text-sm", !why && "hidden")}>
         <div>
           <dt className="text-xs font-semibold text-muted">What we noticed</dt>
           <dd className="mt-0.5">{rec.observation}</dd>

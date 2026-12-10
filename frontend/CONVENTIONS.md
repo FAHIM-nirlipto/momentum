@@ -9,6 +9,10 @@ consistency or timing math in components - read the computed fields from the API
 - Every screen is a file under `src/features/<area>/<Screen>.tsx` with a **default export** (routes in `src/App.tsx` are lazy).
 - Screen-local helpers can live in the same folder (e.g. `src/features/goals/GoalForm.tsx`, named export).
 - Use `useParams` / `useNavigate` / `<Link>` from `react-router-dom` (v6).
+- Navigation is 5 areas defined in `src/components/layout/nav.ts`. A new screen goes into an area's `items` (it then shows
+  as a tab automatically) - never add a sixth top-level item without a strong reason.
+- UX rule: one obvious primary action per screen; secondary options go behind "More options" / a "..." menu. Core actions
+  (log a habit, start focus, capture) must take one or two taps.
 
 ## Data
 - `import { http } from "@/lib/api"` → `http.get<T>(path, query?)`, `http.post<T>(path, body?)`, `http.put<T>(path, body)`, `http.del<T>(path)`.

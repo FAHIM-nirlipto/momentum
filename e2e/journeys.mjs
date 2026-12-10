@@ -65,7 +65,7 @@ await step("create goal", async () => {
 
 await step("focus session with a distraction", async () => {
   await page.goto(`${BASE}/focus`);
-  await page.getByLabel("Desired outcome").fill("Write the hero section");
+  await page.getByLabel("By the end of this session I will have…").fill("Write the hero section");
   await page.getByRole("button", { name: /Start focus/ }).click();
   await page.getByRole("button", { name: /I got distracted/ }).click();
   await page.getByRole("button", { name: /Messages|Social media|Random browsing/ }).first().click();
@@ -78,10 +78,14 @@ await step("focus session with a distraction", async () => {
   await page.getByText(/Write the hero section/).first().waitFor();
 });
 
-await step("habit check-in", async () => {
-  await page.goto(`${BASE}/habits`);
-  const done = page.getByRole("button", { name: /^Done$/ }).first();
-  if (await done.count()) await done.click();
+await step("quick habit + one-tap check-in", async () => {
+  await page.goto(`${BASE}/habits/new`);
+  await page.getByRole("button", { name: "Read", exact: true }).click();
+  await page.getByRole("button", { name: /Create habit/ }).click();
+  await page.waitForURL(/\/habits\/[0-9a-f-]{36}$/, { timeout: 10000 });
+  await page.goto(`${BASE}/today`);
+  await page.getByRole("button", { name: /^Done: Read 10 pages/ }).first().click();
+  await page.getByText("Done", { exact: true }).first().waitFor({ timeout: 10000 });
 });
 
 await step("coach chat (rules mode)", async () => {

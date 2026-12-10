@@ -45,6 +45,31 @@ Also delivered: Growth Garden + XP/achievements (ethical, toggleable), accountab
 shared challenges (no leaderboards), subscription architecture with entitlements (Free core forever), admin dashboard
 with privacy-respecting product metrics, PWA (manifest, offline shell, web-push handler), Chrome/Edge extension.
 
+## UX redesign (2026-12-10) - "simple enough to use on a bad day"
+
+Third pass, frontend only (no API or schema change), driven by a re-read of *Atomic Habits* and the *Powerful Focus*
+summary for **simplicity and friction**, not features:
+
+| Change | Book idea |
+|---|---|
+| 16 sidebar items -> **5 areas** (Today, Focus, Habits, Grow, Reflect); each area's tools are tabs (`components/layout/nav.ts`); Settings/theme/admin/sign-out in the avatar menu | PF day 5 eliminate the non-essential; AH ch. 6 make the right cue obvious |
+| **Today = guided day**: Plan -> Do -> Close stepper; inline 1-minute morning plan (win + up to 3 key tasks as chips, add a task inline); one big **Next step** card with one-tap *Start focus* / *Just 2 minutes* / *Mark done*; evening switches the card to *Close the day* | PF day 7 write three key tasks; AH ch. 12 fewer steps; AH ch. 13 two-minute rule |
+| Habits: one-tap circle check-in with celebration, *Tiny* button, everything else in a "..." menu; grouped Morning/Afternoon/Evening; short "Never miss twice" line instead of a banner per card | AH ch. 5, 13, 15, 16 |
+| New habit: **one-sentence quick form** ("After I ___, I will ___" + tiny version + time of day + identity) with 6 starter ideas; the 5-step designer is "Design in detail" | AH ch. 2, 5, 13 |
+| Focus start: task chips, outcome, duration (incl. 2 min, remembered), ritual as 4 toggle chips, Start; depth/break/sound under "More options" | AH ch. 13 ritualise the start; PF day 7 |
+| Global **Capture** (header button or `N` key) -> task list | PF day 5 internal distractions; GTD capture |
+| Evening review: 2 core questions (one win, one adjustment) + mood/energy; the other five under "Go deeper" | AH ch. 20 review; keep the close to 2 minutes |
+| Planner: focus time / rest / intention collapsed; estimate multiplier shown inline | PF day 5 simplify |
+| Weekly review: 3 guided steps (Look back -> Keep/shrink/drop -> Reflect & next week); detail cards collapsed | AH ch. 20; PF day 5 zero-based thinking |
+| Goal detail: **"What moves this goal"** card on top (next action + *Focus on it*, linked habits/paths or a nudge to add one); sub-goals, dependencies, check-in, status collapsed; breadcrumb overlap fixed | AH ch. 1 systems over goals |
+| Goal form: 4 essentials (what, level, part of, why, by when); "Plan for the hard moment" (WOOP) and "More options" collapsible | PF day 2-3 clarity |
+| Skills: your paths first (+ "Log a practice session"), one spaced review at a time, track catalogue and stats collapsed | PF day 6 learn by doing |
+| Distractions: **"Your biggest pull"** card with one thing to try (environment fix for external, capture + 10-minute wait for internal); recent list shows 5 | AH ch. 6; PF day 5 |
+| Time: 4 headline numbers instead of 8 (dropped "not tracked") | no judgement of untracked time |
+
+Verified: `tsc` + `vite build` clean, vitest 8/8, `e2e/journeys.mjs` all pass (journey now also covers quick habit +
+one-tap check-in), `e2e/screens.mjs` 24 routes desktop + 375 px + admin OK.
+
 ## Known limitations (honest)
 
 - **Not automatic app tracking.** The web app records manual entries, focus sessions and (opt-in) extension minutes for

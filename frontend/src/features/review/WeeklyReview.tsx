@@ -52,6 +52,8 @@ export default function WeeklyReview() {
   const [view, setView] = useState<"live" | "saved">("live");
   const [choices, setChoices] = useState<Record<string, Choice>>({});
   const [confirmOpen, setConfirmOpen] = useState(false);
+  const [step, setStep] = useState(0);
+  useEffect(() => setStep(0), [weekStart]);
 
   useEffect(() => {
     const r = q.data?.review;
@@ -111,7 +113,7 @@ export default function WeeklyReview() {
       <PageHeader
         eyebrow="Reflection"
         title="Weekly review"
-        description="Step back once a week: what moved, what got in the way, and what matters next."
+        description="Ten minutes, three steps: look back, let go of what doesn't fit, choose next week's focus."
       />
 
       <div className="flex items-center justify-between gap-2">
@@ -140,6 +142,9 @@ export default function WeeklyReview() {
             </Card>
           ) : (
             <>
+              <ReviewSteps step={step} onStep={setStep} />
+              {step === 0 && (
+              <>
               <Card>
                 <CardHeader
                   title="The week in numbers"
@@ -175,6 +180,13 @@ export default function WeeklyReview() {
                 </div>
               </Card>
 
+              <IdentityCard items={q.data.identityEvidence} />
+
+              <details className="group rounded-3xl border border-border bg-surface">
+                <summary className="cursor-pointer list-none px-5 py-4 text-sm font-medium text-muted hover:text-fg [&::-webkit-details-marker]:hidden">
+                  More detail: time, distractions, milestones, habits, goals
+                </summary>
+                <div className="space-y-6 border-t border-border p-4">
               <div className="grid gap-6 md:grid-cols-2">
                 <Card>
                   <CardHeader title="Where time went" description="Tracked time by kind" />
@@ -285,8 +297,14 @@ export default function WeeklyReview() {
                 </Card>
               </div>
 
-              <IdentityCard items={q.data.identityEvidence} />
+                </div>
+              </details>
+              <StepNav onNext={() => setStep(1)} nextLabel="Next: keep, shrink or drop" />
+              </>
+              )}
 
+              {step === 1 && (
+              <>
               <StopDoingCard
                 habits={q.data.habits}
                 goals={q.data.goals}
@@ -294,6 +312,11 @@ export default function WeeklyReview() {
                 onChoose={(key, c) => setChoices((s) => ({ ...s, [key]: c }))}
                 saved={q.data.review?.decisions ?? []}
               />
+              <StepNav onBack={() => setStep(0)} onNext={() => setStep(2)} nextLabel="Next: reflect" />
+              </>
+              )}
+
+              {step === 2 && (
 
               <Card>
                 <CardHeader
@@ -331,12 +354,18 @@ export default function WeeklyReview() {
                         </span>
                       )}
                     </Note>
-                    <Button type="submit" variant="accent" loading={save.isPending}>
-                      {q.data.review ? "Update review" : "Save review"}
-                    </Button>
+                    <div className="flex gap-2">
+                      <Button type="button" variant="ghost" onClick={() => setStep(1)}>
+                        <ChevronLeft /> Back
+                      </Button>
+                      <Button type="submit" variant="accent" loading={save.isPending}>
+                        {q.data.review ? "Update review" : "Save review"}
+                      </Button>
+                    </div>
                   </div>
                 </form>
               </Card>
+              )}
 
               <ConfirmDialog
                 open={confirmOpen}
@@ -631,6 +660,51 @@ function NumbersGrid({ n }: { n: WeekNumbers }) {
           <div className="mt-0.5 text-xs text-muted">{t.hint}</div>
         </div>
       ))}
+    </div>
+  );
+}
+
+const STEPS = ["Look back", "Keep, shrink or drop", "Reflect & next week"];
+
+/** Guided, one thing at a time: numbers first, then the "would I start this today?" question, then words. */
+function ReviewSteps({ step, onStep }: { step: number; onStep: (n: number) => void }) {
+  return (
+    <ol className="grid grid-cols-3 gap-2" aria-label="Review steps">
+      {STEPS.map((s, i) => (
+        <li key={s}>
+          <button
+            type="button"
+            onClick={() => onStep(i)}
+            aria-current={step === i ? "step" : undefined}
+            className={cn(
+              "flex w-full cursor-pointer items-center gap-2 rounded-2xl border px-3 py-2.5 text-left text-sm transition-colors",
+              step === i ? "border-accent bg-accent-soft font-semibold text-accent-strong" : "border-border bg-surface text-muted hover:text-fg",
+            )}
+          >
+            <span className={cn("flex size-6 shrink-0 items-center justify-center rounded-full text-xs font-bold", step === i ? "bg-accent text-accent-fg" : "bg-surface-2")}>
+              {i + 1}
+            </span>
+            <span className="min-w-0 truncate">{s}</span>
+          </button>
+        </li>
+      ))}
+    </ol>
+  );
+}
+
+function StepNav({ onBack, onNext, nextLabel }: { onBack?: () => void; onNext: () => void; nextLabel: string }) {
+  return (
+    <div className="flex flex-wrap justify-between gap-2">
+      {onBack ? (
+        <Button variant="ghost" onClick={onBack}>
+          <ChevronLeft /> Back
+        </Button>
+      ) : (
+        <span />
+      )}
+      <Button variant="accent" onClick={() => { onNext(); window.scrollTo({ top: 0, behavior: "smooth" }); }}>
+        {nextLabel} <ChevronRight />
+      </Button>
     </div>
   );
 }
