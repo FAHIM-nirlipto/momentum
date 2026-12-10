@@ -166,7 +166,7 @@ function Overview() {
         <StatTile label="Milestones done (30d)" value={d.milestonesDone30d} hint={`${d.weeklyReviews30d} weekly reviews (30d)`} />
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-[1.4fr_1fr]">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1.4fr_1fr]">
         <Card>
           <CardHeader title="Sign-ups" description="Last 30 days" />
           <div className="h-56 p-5">

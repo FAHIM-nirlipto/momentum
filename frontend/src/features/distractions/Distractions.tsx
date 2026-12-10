@@ -211,7 +211,7 @@ function Patterns() {
           </div>
           <Note>All numbers come from what you logged yourself (and the extension's blocked page, if you use it). Estimates, not measurements.</Note>
 
-          <div className="grid gap-4 lg:grid-cols-2">
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
             <Card className="pb-4">
               <CardHeader title="By category" />
               {s.byCategory.length === 0 ? (
@@ -1030,7 +1030,7 @@ function Overrides() {
   const now = Date.now();
 
   return (
-    <div className="grid gap-4 lg:grid-cols-[1fr_1.2fr]">
+    <div className="grid grid-cols-1 gap-4 lg:grid-cols-[1fr_1.2fr]">
       <Card className="pb-5">
         <CardHeader title="Emergency override" description="Temporary access with a reason. Every override is kept here so nothing is silently bypassed." />
         <form onSubmit={submit} className="space-y-4 px-5 pt-4" noValidate>
@@ -1119,7 +1119,7 @@ function Extension() {
 
   return (
     <div className="space-y-4">
-      <div className="grid gap-4 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         <Card className="pb-5">
           <CardHeader title="Connect the browser extension" description="Blocks the websites on your list during focus sessions and schedules." />
           <ol className="mt-4 list-decimal space-y-2 pl-10 pr-5 text-sm">

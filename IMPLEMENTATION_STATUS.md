@@ -66,6 +66,10 @@ summary for **simplicity and friction**, not features:
 | Skills: your paths first (+ "Log a practice session"), one spaced review at a time, track catalogue and stats collapsed | PF day 6 learn by doing |
 | Distractions: **"Your biggest pull"** card with one thing to try (environment fix for external, capture + 10-minute wait for internal); recent list shows 5 | AH ch. 6; PF day 5 |
 | Time: 4 headline numbers instead of 8 (dropped "not tracked") | no judgement of untracked time |
+| Habit detail: today's one-tap check-in at the top, 3 stats (consistency, back on track, repetitions), deeper charts collapsed (3400 -> 2000 px on a phone) | AH ch. 11 repetitions not days |
+| Habit check-in toast adds "+1 vote for: <identity>" | AH ch. 2 identity |
+| Focus session end: "+N min of focused time" shown first; outcome + one rating; "park it" appears only when the work isn't finished; energy/note collapsed; "Yes" auto-ticks the task | AH ch. 15 immediate reward |
+| Mobile: every feature grid gets `grid-cols-1` (Insights scrolled sideways at 375 px); area tabs drop icons on small screens; focus history shows 8 sessions + "Show all" | |
 
 Verified: `tsc` + `vite build` clean, vitest 8/8, `e2e/journeys.mjs` all pass (journey now also covers quick habit +
 one-tap check-in), `e2e/screens.mjs` 24 routes desktop + 375 px + admin OK.

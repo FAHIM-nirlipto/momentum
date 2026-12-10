@@ -132,7 +132,7 @@ export default function Goals() {
           {grouped.map(({ level, goals }) => (
             <section key={level} className="space-y-2">
               <h2 className="text-xs font-semibold uppercase tracking-[0.14em] text-muted">{LEVEL_LABELS[level]}</h2>
-              <div className="grid gap-3 sm:grid-cols-2">
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 {goals.map((g) => (
                   <GoalRow key={g.id} goal={g} />
                 ))}

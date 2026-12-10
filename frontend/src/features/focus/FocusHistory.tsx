@@ -72,6 +72,7 @@ function DepthCard({ stats: s }: { stats: FocusStats }) {
 
 export default function FocusHistory() {
   const [range, setRange] = useState<Range>("30");
+  const [allSessions, setAllSessions] = useState(false);
   const stats = useQuery({ queryKey: ["focus", "stats", range], queryFn: () => http.get<FocusStats>("/focus/stats", { days: range }) });
   const from = stats.data?.from;
   const to = stats.data?.to;
@@ -178,7 +179,7 @@ export default function FocusHistory() {
             </div>
           </Card>
 
-          <div className="grid gap-4 lg:grid-cols-2">
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
             <Card className="pb-4">
               <CardHeader
                 title="By hour of day"
@@ -267,7 +268,7 @@ export default function FocusHistory() {
           <p className="px-5 py-6 text-sm text-muted">No finished sessions in this period.</p>
         ) : (
           <ul className="mt-2 divide-y divide-border">
-            {(sessions.data ?? []).map((x) => (
+            {(sessions.data ?? []).slice(0, allSessions ? undefined : 8).map((x) => (
               <li key={x.id}>
                 <Link to={`/focus/sessions/${x.id}`} className="flex items-center gap-3 px-5 py-3 hover:bg-surface-2">
                   <div className="min-w-0 flex-1">
@@ -288,6 +289,11 @@ export default function FocusHistory() {
               </li>
             ))}
           </ul>
+        )}
+        {!allSessions && (sessions.data ?? []).length > 8 && (
+          <button type="button" onClick={() => setAllSessions(true)} className="w-full cursor-pointer px-5 py-3 text-left text-sm font-semibold text-accent-strong hover:underline">
+            Show all {(sessions.data ?? []).length}
+          </button>
         )}
       </Card>}
     </div>

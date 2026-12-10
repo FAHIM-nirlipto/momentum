@@ -369,7 +369,7 @@ function PlanForm({ day, onDay }: { day: PlanDay; onDay: (d: PlanDay) => void })
           </div>
         </Field>
 
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <Field label="Rest & personal time" htmlFor="plan-rest" error={errs.restNote}>
             <Input id="plan-rest" maxLength={300} value={form.rest} placeholder="e.g. Walk after lunch, dinner with family" onChange={(e) => setForm({ ...form, rest: e.target.value })} />
           </Field>

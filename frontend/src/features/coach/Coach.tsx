@@ -320,7 +320,7 @@ function ChatTab({ status }: { status?: CoachStatus }) {
   const list = convs.data ?? [];
 
   return (
-    <div className="grid gap-5 lg:grid-cols-[260px_1fr]">
+    <div className="grid grid-cols-1 gap-5 lg:grid-cols-[260px_1fr]">
       {/* conversation list */}
       <Card className="order-2 p-4 lg:order-1 lg:self-start">
         <div className="mb-3 flex items-center justify-between gap-2">
@@ -543,7 +543,7 @@ function RecommendationsTab() {
       </div>
 
       {recs.isLoading ? (
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <Skeleton className="h-52 rounded-3xl" />
           <Skeleton className="h-52 rounded-3xl" />
         </div>
@@ -565,7 +565,7 @@ function RecommendationsTab() {
           />
         </Card>
       ) : (
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           {(recs.data ?? []).map((r) => (
             <Card key={r.id} className="flex flex-col p-5">
               <div className="mb-2 flex flex-wrap items-center gap-2">
@@ -674,7 +674,7 @@ function ExperimentsTab({ onNew }: { onNew: () => void }) {
           />
         </Card>
       ) : (
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           {(exps.data ?? []).map((e) => (
             <ExperimentCard key={e.id} e={e} onFinish={() => setFinishing(e)} />
           ))}

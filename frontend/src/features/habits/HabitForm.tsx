@@ -326,7 +326,7 @@ export default function HabitForm() {
                 </Field>
               </>
             )}
-            <div className="grid gap-4 sm:grid-cols-[3fr_2fr]">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-[3fr_2fr]">
               <Field
                 label={reduce ? "When does it usually happen?" : "When - after I..."}
                 htmlFor="h-cue"
@@ -377,7 +377,7 @@ export default function HabitForm() {
                 </Select>
               </Field>
             )}
-            <div className="grid gap-4 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <Field label="Preferred time (optional)" htmlFor="h-time" error={err("preferredMinute")}>
                 <Input id="h-time" type="time" value={f.preferredTime} onChange={(e) => set("preferredTime", e.target.value)} />
               </Field>
@@ -501,7 +501,7 @@ export default function HabitForm() {
                 </Select>
               </Field>
             )}
-            <div className="grid gap-4 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <Field label={reduce ? "Daily limit in minutes (optional)" : "Target minutes (optional)"} htmlFor="h-tm" error={err("targetMinutes")}>
                 <Input id="h-tm" type="number" min={1} max={1440} inputMode="numeric" value={f.targetMinutes} onChange={(e) => set("targetMinutes", e.target.value)} />
               </Field>
@@ -527,7 +527,7 @@ export default function HabitForm() {
             <Field label="Why it matters to you" htmlFor="h-why" error={err("motivation")} hint="On a low day, reading your own reason helps more than any reminder.">
               <Textarea id="h-why" maxLength={500} className="min-h-20" value={f.motivation} onChange={(e) => set("motivation", e.target.value)} />
             </Field>
-            <div className="grid gap-4 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <Field
                 label="Most likely obstacle"
                 htmlFor="h-obs"

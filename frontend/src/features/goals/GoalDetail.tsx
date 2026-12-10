@@ -65,7 +65,7 @@ export default function GoalDetail() {
       <div className="space-y-6">
         <Skeleton className="h-4 w-40" />
         <Skeleton className="h-10 w-2/3" />
-        <div className="grid gap-4 md:grid-cols-3">
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
           <Skeleton className="h-40 rounded-3xl" />
           <Skeleton className="h-40 rounded-3xl" />
           <Skeleton className="h-40 rounded-3xl" />
@@ -169,7 +169,7 @@ function GoalView({ g }: { g: Detail }) {
         </Card>
       )}
 
-      <div className="grid gap-4 md:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
         <Card className="p-5">
           <p className="text-sm text-muted">Progress</p>
           <p className="mt-1 font-display text-4xl font-semibold tabular">{g.progress}%</p>
@@ -232,7 +232,7 @@ function GoalView({ g }: { g: Detail }) {
 
       <WoopCard g={g} onEdit={() => setEditing(true)} />
 
-      <div className="grid gap-4 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         <MilestonesCard g={g} />
         <TasksCard g={g} />
       </div>

@@ -234,7 +234,7 @@ function GrowthView({ g }: { g: GrowthData }) {
       </Card>
 
       {g.enabled && (
-        <div className="grid gap-6 lg:grid-cols-[1.2fr_1fr]">
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1.2fr_1fr]">
           <Card className="p-5">
             <div className="flex items-end justify-between gap-3">
               <div>

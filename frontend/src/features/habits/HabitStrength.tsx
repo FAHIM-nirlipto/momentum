@@ -151,7 +151,7 @@ export function StrengthCard({ h }: { h: HabitDetail }) {
         description="Each repetition in the same context makes it a little more automatic - fast at first, then levelling off."
       />
       <div className="space-y-5 p-5 pt-3">
-        <div className="grid gap-5 sm:grid-cols-[180px_1fr] sm:items-center">
+        <div className="grid grid-cols-1 gap-5 sm:grid-cols-[180px_1fr] sm:items-center">
           <dl className="grid grid-cols-2 gap-3 sm:grid-cols-1">
             <div className="rounded-2xl bg-surface-2 p-3">
               <dt className="text-xs font-medium text-muted">Repetitions</dt>

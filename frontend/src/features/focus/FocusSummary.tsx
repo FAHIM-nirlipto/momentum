@@ -25,7 +25,7 @@ export default function FocusSummary() {
     return (
       <div className="space-y-6">
         <Skeleton className="h-16 w-2/3" />
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {[0, 1, 2, 3].map((i) => (
             <Skeleton key={i} className="h-24" />
           ))}
@@ -91,7 +91,7 @@ export default function FocusSummary() {
         rating tells that part.
       </Note>
 
-      <div className="grid gap-4 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         <Card className="pb-5">
           <CardHeader title="Interruptions" description={distractions.length ? `${lostTotal} min lost in total` : undefined} />
           {distractions.length === 0 ? (

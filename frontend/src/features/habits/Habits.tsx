@@ -186,7 +186,7 @@ function HabitsTab() {
       {building.length > 0 && (
         <section className="space-y-3">
           <h2 className="text-[15px] font-semibold">Building</h2>
-          <div className="grid gap-3 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             {building.map((h) => (
               <HabitCard key={h.id} h={h} />
             ))}
@@ -202,7 +202,7 @@ function HabitsTab() {
               <Link to="/behavior">Behaviour plans</Link>
             </Button>
           </div>
-          <div className="grid gap-3 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             {reducing.map((h) => (
               <HabitCard key={h.id} h={h} />
             ))}
@@ -283,7 +283,7 @@ function AnalyticsTab() {
         </Card>
       ) : (
         <>
-          <div className="grid gap-4 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <RankList title="Going well" rows={q.data.best} empty="Not enough scheduled days yet." />
             <RankList title="Needs a smaller step" rows={q.data.hardest} empty="Not enough scheduled days yet." />
           </div>

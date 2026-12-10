@@ -55,10 +55,10 @@ export default function Groups() {
         </div>
       </Card>
 
-      <div className="grid gap-6 lg:grid-cols-[1fr_320px]">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1fr_320px]">
         <div className="min-w-0">
           {q.isLoading ? (
-            <div className="grid gap-4 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <Skeleton className="h-32 rounded-3xl" />
               <Skeleton className="h-32 rounded-3xl" />
             </div>
@@ -80,7 +80,7 @@ export default function Groups() {
               />
             </Card>
           ) : (
-            <ul className="grid gap-4 sm:grid-cols-2">
+            <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               {(q.data ?? []).map((g) => (
                 <li key={g.id}>
                   <Link to={`/groups/${g.id}`} className="block h-full">

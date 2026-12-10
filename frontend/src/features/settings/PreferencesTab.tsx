@@ -117,7 +117,7 @@ function PreferencesForm({ settings }: { settings: Settings }) {
       </Section>
 
       <Section title="Your day" description="Used to place reminders, suggest focus blocks and draw your planner.">
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <Field label="Wake up" htmlFor="wake" error={f.wakeMinute}>
             <TimeInput id="wake" className="w-full" value={s.wakeMinute} onChange={(m) => set("wakeMinute", m)} />
           </Field>
@@ -159,7 +159,7 @@ function PreferencesForm({ settings }: { settings: Settings }) {
       </Section>
 
       <Section title="Focus sessions">
-        <div className="grid gap-4 sm:grid-cols-3">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
           <Field label="Default focus (min)" htmlFor="focusMin" error={f.defaultFocusMinutes} hint="5-240">
             <Input id="focusMin" type="number" inputMode="numeric" min={5} max={240} value={s.defaultFocusMinutes}
               onChange={(e) => set("defaultFocusMinutes", Number(e.target.value))} aria-invalid={!!f.defaultFocusMinutes} />

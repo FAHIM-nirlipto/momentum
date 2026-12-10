@@ -49,7 +49,7 @@ export default function TrackDetail() {
         </Card>
       )}
 
-      <div className="grid gap-6 lg:grid-cols-[1fr_360px]">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1fr_360px]">
         <ol className="space-y-4">
           {modules.map((m, i) => (
             <li key={i}>

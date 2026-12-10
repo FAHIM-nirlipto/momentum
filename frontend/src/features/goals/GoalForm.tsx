@@ -281,7 +281,7 @@ export function GoalForm({
         <Textarea id="gf-desc" maxLength={2000} className="min-h-20" value={f.description} onChange={(e) => set("description", e.target.value)} />
       </Field>
 
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <Field label="Category" htmlFor="gf-cat" error={errs.category}>
           <Select id="gf-cat" value={f.category} onChange={(e) => set("category", e.target.value as GoalCategory)}>
             {CATEGORIES.map((c) => (

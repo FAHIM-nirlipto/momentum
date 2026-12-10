@@ -143,7 +143,7 @@ function ItemDialog({
           <Field label="Details (optional)" htmlFor="it-detail" error={errors.detail}>
             <Textarea id="it-detail" maxLength={1000} className="min-h-20" value={detail} onChange={(e) => setDetail(e.target.value)} />
           </Field>
-          <div className="grid gap-4 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <Field label="Resource link (optional)" htmlFor="it-url" error={errors.resourceUrl}>
               <Input id="it-url" type="url" maxLength={500} placeholder="https://" value={url} onChange={(e) => setUrl(e.target.value)} />
             </Field>
@@ -1025,7 +1025,7 @@ export default function PathPage() {
         )}
       </section>
 
-      <div className="grid gap-4 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         <Card>
           <CardHeader title="Weekly learning time" description="Last 12 weeks" />
           <div className="h-52 p-3 pt-4">
@@ -1063,7 +1063,7 @@ export default function PathPage() {
         </Card>
       </div>
 
-      <div className="grid gap-4 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         <Card>
           <CardHeader title="Recent sessions" />
           <div className="p-5 pt-3">

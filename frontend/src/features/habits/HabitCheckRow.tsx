@@ -49,7 +49,7 @@ export function HabitCheckRow({ h, date, onOpen }: { h: Habit; date: string; onO
   const status = h.todayStatus ?? null;
   const kept = !!status && CELEBRATE.includes(status);
   const quick = (s: HabitLogStatus) =>
-    log(h.id, { date, status: s })
+    log(h.id, { date, status: s }, h.identityStatement)
       .then(() => CELEBRATE.includes(s) && setBurst((b) => b + 1))
       .catch(() => undefined);
   const anchor = anchorText(h);

@@ -315,7 +315,7 @@ function ReviewTab({ date, today }: { date: string; today: string }) {
                   )}
                 </div>
               )}
-              <div className="grid gap-5 md:grid-cols-2">
+              <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
                 {QUESTIONS.filter((x) => CORE_KEYS.includes(x.key)).map((x) => (
                   <QuestionField key={x.key} x={x} form={form} setForm={setForm} error={fieldError(save.error, x.key)} />
                 ))}
@@ -332,7 +332,7 @@ function ReviewTab({ date, today }: { date: string; today: string }) {
                   Go deeper (optional) <span className="font-normal">· learned, lost time, distractions, gratitude, notes</span>
                 </summary>
                 <div className="space-y-5 border-t border-border px-4 py-4">
-                  <div className="grid gap-5 md:grid-cols-2">
+                  <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
                     {QUESTIONS.filter((x) => !CORE_KEYS.includes(x.key)).map((x) => (
                       <QuestionField key={x.key} x={x} form={form} setForm={setForm} error={fieldError(save.error, x.key)} />
                     ))}
@@ -409,7 +409,7 @@ function DaySummary({ data }: { data: DailyReviewData }) {
           </div>
         )}
 
-        <div className="grid gap-5 md:grid-cols-3">
+        <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
           <div>
             <h3 className="mb-2 text-sm font-semibold">Tasks completed</h3>
             {s.tasksDone.length === 0 ? (

@@ -280,7 +280,7 @@ function TimerCard() {
             ))}
           </div>
         )}
-        <div className="grid gap-3 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <Field label="What are you doing? (optional)" htmlFor="timer-desc">
             <Input id="timer-desc" value={description} maxLength={300} onChange={(e) => setDescription(e.target.value)} />
           </Field>
@@ -446,7 +446,7 @@ function DayView({ date }: { date: string }) {
         <StatTile label="Interruptions" value={minutes(r.interruptionMinutes)} hint="minutes lost, your estimate" />
       </div>
 
-      <div className="grid gap-4 lg:grid-cols-[1fr_1.4fr]">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-[1fr_1.4fr]">
         <Card className="pb-5">
           <CardHeader title="By category" />
           {pie.length === 0 ? (
@@ -674,7 +674,7 @@ function EntryDialog({ date, editing, onClose }: { date: string; editing: TimeEn
               ))}
             </Select>
           </Field>
-          <div className="grid gap-3 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <Field label="Start" htmlFor="entry-start" error={errs.startedAt}>
               <Input id="entry-start" type="datetime-local" value={start} aria-invalid={!!errs.startedAt} onChange={(e) => setStart(e.target.value)} />
             </Field>

@@ -129,7 +129,7 @@ export default function WeeklyReview() {
         </Button>
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-[1fr_280px]">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1fr_280px]">
         <div className="min-w-0 space-y-6">
           {q.isLoading ? (
             <>
@@ -187,7 +187,7 @@ export default function WeeklyReview() {
                   More detail: time, distractions, milestones, habits, goals
                 </summary>
                 <div className="space-y-6 border-t border-border p-4">
-              <div className="grid gap-6 md:grid-cols-2">
+              <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
                 <Card>
                   <CardHeader title="Where time went" description="Tracked time by kind" />
                   <div className="p-5">
@@ -246,7 +246,7 @@ export default function WeeklyReview() {
                 </Card>
               </div>
 
-              <div className="grid gap-6 md:grid-cols-2">
+              <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
                 <Card>
                   <CardHeader title="Habits" description="Consistency over the last 7 days" />
                   <div className="p-5">
@@ -331,7 +331,7 @@ export default function WeeklyReview() {
                     submit();
                   }}
                 >
-                  <div className="grid gap-5 md:grid-cols-2">
+                  <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
                     {FIELDS.map((f) => (
                       <Field key={f.key} label={f.label} htmlFor={`wr-${f.key}`} error={fieldError(save.error, f.key)}>
                         <Textarea

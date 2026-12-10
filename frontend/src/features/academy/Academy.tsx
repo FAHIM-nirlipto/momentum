@@ -323,7 +323,7 @@ export default function Academy() {
       <section className="space-y-3">
         <h2 className="text-[15px] font-semibold">Continue learning</h2>
         {paths.isLoading ? (
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
             <Skeleton className="h-64" />
             <Skeleton className="h-64" />
           </div>
@@ -343,7 +343,7 @@ export default function Academy() {
             />
           </Card>
         ) : (
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {paths.data.map((p) => (
               <PathCard key={p.id} p={p} />
             ))}
@@ -371,7 +371,7 @@ export default function Academy() {
           [...grouped.entries()].map(([cat, list]) => (
             <div key={cat} className="space-y-2">
               <p className="text-xs font-semibold uppercase tracking-[0.14em] text-muted">{label(cat)}</p>
-              <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
                 {list.map((t) => (
                   <Link key={t.code} to={`/academy/tracks/${t.code}`} className="block rounded-3xl border border-border bg-surface p-5 transition-colors hover:bg-surface-2">
                     <p className="font-semibold">{t.title}</p>

@@ -439,7 +439,7 @@ function Insights({ plan }: { plan: BehaviorPlanDetail }) {
           </ResponsiveContainer>
         </div>
       </Card>
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <Card className="p-5">
           <p className="text-sm font-semibold">Most common hours</p>
           {i.byHour.length === 0 ? (
@@ -620,7 +620,7 @@ function PlanEditor({ id }: { id: string }) {
         {p.status === "PAUSED" && <Pill className="bg-warning-soft text-warning">paused</Pill>}
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-[220px_1fr]">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[220px_1fr]">
         <ol className="flex gap-1.5 overflow-x-auto pb-1 lg:flex-col lg:overflow-visible" aria-label="Plan steps">
           {steps.map((s) => (
             <li key={s.step} className="shrink-0">
@@ -707,7 +707,7 @@ function PlanEditor({ id }: { id: string }) {
                   </ul>
                 )}
                 <form
-                  className="grid gap-2 sm:grid-cols-[150px_1fr_auto]"
+                  className="grid grid-cols-1 gap-2 sm:grid-cols-[150px_1fr_auto]"
                   onSubmit={(e) => {
                     e.preventDefault();
                     if (tDesc.trim()) addTrigger.mutate();
@@ -916,7 +916,7 @@ function PlanEditor({ id }: { id: string }) {
               <Field label="What will you keep, and what will you change?" htmlFor="p-review" error={errors.reviewNote} hint="Adjusting the plan is part of the process, not a sign it failed.">
                 <Textarea id="p-review" maxLength={1000} className="min-h-28" value={form.reviewNote} onChange={(e) => set("reviewNote", e.target.value)} />
               </Field>
-              <div className="grid gap-4 sm:grid-cols-2">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <Field label="Your aim" htmlFor="p-target9" error={errors.target}>
                   <Input id="p-target9" maxLength={200} value={form.target} onChange={(e) => set("target", e.target.value)} />
                 </Field>
@@ -947,7 +947,7 @@ function PlanEditor({ id }: { id: string }) {
         </Card>
       </div>
 
-      <div className="grid gap-4 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         <ActionsCard plan={p} />
         <LeversCard plan={p} onOpenStep={setView} />
       </div>

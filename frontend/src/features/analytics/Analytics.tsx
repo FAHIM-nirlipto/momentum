@@ -112,7 +112,7 @@ export default function Analytics() {
       />
 
       {q.isLoading ? (
-        <div className="grid gap-4 md:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
           <Skeleton className="h-72 rounded-3xl" />
           <Skeleton className="h-72 rounded-3xl" />
           <Skeleton className="h-72 rounded-3xl" />
@@ -204,7 +204,7 @@ function OverviewView({ o }: { o: Overview }) {
         </div>
       </Card>
 
-      <div className="grid gap-6 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         {/* Habits */}
         <Card>
           <CardHeader title="Habits" description="Kept, small version and missed per day" />
@@ -228,7 +228,7 @@ function OverviewView({ o }: { o: Overview }) {
                     </BarChart>
                   </ResponsiveContainer>
                 </div>
-                <div className="grid gap-4 sm:grid-cols-2">
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                   <HabitList title="Most consistent" rows={o.habits.best} />
                   <HabitList title="Needs the most support" rows={o.habits.hardest} />
                 </div>
@@ -360,7 +360,7 @@ function OverviewView({ o }: { o: Overview }) {
         </Card>
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         {/* Tasks */}
         <Card>
           <CardHeader title="Tasks completed" description={`${o.tasksDone.reduce((a, t) => a + Number(t.count), 0)} in this period`} />
@@ -507,7 +507,7 @@ function MonthlyCard() {
                 </tbody>
               </table>
             </div>
-            <div className="grid gap-4 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div>
                 <h3 className="mb-2 text-sm font-semibold">Goals completed</h3>
                 {q.data.goalsCompleted.length === 0 ? (

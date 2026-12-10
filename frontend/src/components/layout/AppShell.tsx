@@ -79,7 +79,7 @@ function AreaTabs() {
                 on ? "bg-surface text-fg shadow-sm" : "text-muted hover:text-fg",
               )}
             >
-              <it.icon className="size-4" aria-hidden /> {it.label}
+              <it.icon className="hidden size-4 sm:block" aria-hidden /> {it.label}
             </Link>
           );
         })}

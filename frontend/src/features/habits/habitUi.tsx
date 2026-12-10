@@ -105,6 +105,8 @@ export function useLogHabit() {
   async function log(
     habitId: string,
     body: { date: string; status: HabitLogStatus; minutes?: number | null; note?: string | null; rescheduledTo?: string | null; missReason?: MissReason | null },
+    /** "I am someone who..." - shown as the identity this repetition is a vote for (Atomic Habits ch. 2). */
+    voteFor?: string | null,
   ) {
     setPending(habitId + body.status);
     try {
@@ -112,7 +114,8 @@ export function useLogHabit() {
       qc.setQueryData(["habit", habitId], d);
       void qc.invalidateQueries({ queryKey: ["habits"] });
       void qc.invalidateQueries({ queryKey: ["dashboard"] });
-      if (d.message) toast.success(d.message);
+      const vote = voteFor && (body.status === "DONE" || body.status === "PARTIAL") ? `+1 vote for: ${voteFor.trim().replace(/[.\s]+$/, "")}` : undefined;
+      if (d.message || vote) toast.success(d.message || "Logged", { description: vote });
       return d;
     } catch (e) {
       toast.error(errorMessage(e));

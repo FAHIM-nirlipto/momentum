@@ -2,7 +2,7 @@ import { useMemo, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
-import { Archive, ArrowLeft, Clock, Pause, Pencil, Play, ShieldCheck } from "lucide-react";
+import { Archive, ArrowLeft, ChevronRight, Clock, Pause, Pencil, Play, ShieldCheck } from "lucide-react";
 import { http } from "@/lib/api";
 import type { HabitDetail as HabitDetailT, HabitLogStatus, HabitStats } from "@/lib/types";
 import { addDays, daysFromMask, isoDate, minuteToTime, minutes, shortDate } from "@/lib/format";
@@ -14,15 +14,19 @@ import { ConfirmDialog } from "@/components/ui/dialog";
 import { Note, StatTile, chart, chartAxis, chartTooltip } from "@/components/layout/Shared";
 import { LogDialog, STATUS_META, StatusLegend, fetchHabits, ifThenSentence, intentionSentence, statusLabel, type LogTarget } from "./habitUi";
 import { SlipReasonsCard, StrengthCard } from "./HabitStrength";
+import { HabitCheckRow } from "./HabitCheckRow";
 
 function StatsGrid({ s }: { s: HabitStats }) {
   return (
-    <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+    <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
       <StatTile label="Consistency" value={s.scheduled ? `${s.consistency}%` : "-"} hint={`${s.kept} of ${s.scheduled} scheduled days`} />
       <StatTile label="Back on track" value={s.recoveryRate === null ? "-" : `${s.recoveryRate}%`} hint={s.misses ? `${s.recoveries} of ${s.misses} misses` : "no misses"} />
-      <StatTile label="Days kept" value={s.kept} />
-      <StatTile label="Longest run" value={s.bestRun} hint={s.currentRun >= 2 ? `${s.currentRun} in a row now` : undefined} />
-      <StatTile label="Total done" value={s.totalDone} />
+      <StatTile
+        className="col-span-2 sm:col-span-1"
+        label="Repetitions"
+        value={s.totalDone}
+        hint={`each one a vote · longest run ${s.bestRun}${s.currentRun >= 2 ? `, ${s.currentRun} now` : ""}`}
+      />
     </div>
   );
 }
@@ -61,6 +65,7 @@ export default function HabitDetail() {
   });
 
   const today = list.data?.date ?? isoDate();
+  const todayItem = list.data?.habits.find((x) => x.id === id);
   const logMap = useMemo(() => new Map((q.data?.logs ?? []).map((l) => [l.date, l])), [q.data]);
 
   // 120-day heatmap: columns are weeks (Mon..Sun rows), ending with the current week.
@@ -150,6 +155,15 @@ export default function HabitDetail() {
         {h.stackAfterTitle && <Pill className="bg-surface-2 text-muted">after {h.stackAfterTitle}</Pill>}
       </div>
 
+      {todayItem && h.status === "ACTIVE" && (todayItem.dueToday || todayItem.todayStatus) && (
+        <section aria-label="Today" className="space-y-2">
+          <h2 className="text-[15px] font-semibold">Today</h2>
+          <ul>
+            <HabitCheckRow h={todayItem} date={today} onOpen={setTarget} />
+          </ul>
+        </section>
+      )}
+
       {reduce && (
         <Card className="flex flex-wrap items-center justify-between gap-3 p-5">
           <div className="min-w-0">
@@ -175,13 +189,8 @@ export default function HabitDetail() {
         <Note>Consistency counts scheduled days kept (small version = half, planned rest isn't counted against you). Streaks aren't the measure - coming back is.</Note>
       </section>
 
-      <div className="grid gap-4 lg:grid-cols-2">
-        <StrengthCard h={h} />
-        <SlipReasonsCard h={h} />
-      </div>
-
       <Card>
-        <CardHeader title="Last 120 days" description="Tap any day to log or change it - including days you forgot to record." />
+        <CardHeader title="Last 120 days" description="Forgot to log a day? Tap it." />
         <div className="space-y-3 p-5 pt-4">
           <div className="grid grid-flow-col grid-rows-7 justify-start gap-[3px] sm:gap-1">
             {cells.map((d, i) => {
@@ -207,9 +216,6 @@ export default function HabitDetail() {
           </div>
           <StatusLegend kind={h.kind} />
           <div className="flex flex-wrap gap-2">
-            <Button size="sm" variant="accent" onClick={() => openDay(today)}>
-              Log today
-            </Button>
             <Button size="sm" variant="outline" onClick={() => openDay(addDays(today, -1))}>
               Log yesterday
             </Button>
@@ -217,29 +223,7 @@ export default function HabitDetail() {
         </div>
       </Card>
 
-      <div className="grid gap-4 lg:grid-cols-2">
-        <Card>
-          <CardHeader title="Week by week" description="Last 12 weeks" />
-          <div className="h-56 p-3 pt-4">
-            {h.weekly.length === 0 ? (
-              <p className="px-2 text-sm text-muted">No logs in the last 12 weeks yet.</p>
-            ) : (
-              <ResponsiveContainer width="100%" height="100%">
-                <BarChart data={h.weekly} margin={{ left: -20, right: 8, top: 4 }}>
-                  <CartesianGrid vertical={false} stroke="var(--border)" />
-                  <XAxis dataKey="week" tickFormatter={(d: string) => shortDate(d)} {...chartAxis} />
-                  <YAxis allowDecimals={false} {...chartAxis} />
-                  <Tooltip {...chartTooltip} labelFormatter={(d) => `Week of ${shortDate(String(d))}`} />
-                  <Bar dataKey="done" name={reduce ? "Kept within plan" : "Done"} stackId="w" fill={chart(0)} />
-                  <Bar dataKey="partial" name="Small version" stackId="w" fill={chart(5)} />
-                  <Bar dataKey="missed" name={reduce ? "Missed / slipped" : "Missed"} stackId="w" fill={chart(1)} radius={[6, 6, 0, 0]} />
-                </BarChart>
-              </ResponsiveContainer>
-            )}
-          </div>
-        </Card>
-
-        <Card>
+      <Card>
           <CardHeader title="Design" />
           {!reduce && (h.cue || h.location) && (
             <p className="mx-5 mt-3 rounded-2xl bg-accent-soft px-4 py-3 text-sm font-medium text-fg">{intentionSentence(h.cue, h.title, h.location)}</p>
@@ -271,9 +255,42 @@ export default function HabitDetail() {
             </p>
           )}
         </Card>
+
+      <details className="group">
+        <summary className="flex cursor-pointer list-none items-center gap-1.5 text-[15px] font-semibold [&::-webkit-details-marker]:hidden">
+          <ChevronRight className="size-4 transition-transform group-open:rotate-90" aria-hidden /> Deeper look: habit strength, slips, weekly trend, notes
+        </summary>
+        <div className="mt-4 space-y-4">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+        <StrengthCard h={h} />
+        <SlipReasonsCard h={h} />
       </div>
 
-      <div className="grid gap-4 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+        <Card>
+          <CardHeader title="Week by week" description="Last 12 weeks" />
+          <div className="h-56 p-3 pt-4">
+            {h.weekly.length === 0 ? (
+              <p className="px-2 text-sm text-muted">No logs in the last 12 weeks yet.</p>
+            ) : (
+              <ResponsiveContainer width="100%" height="100%">
+                <BarChart data={h.weekly} margin={{ left: -20, right: 8, top: 4 }}>
+                  <CartesianGrid vertical={false} stroke="var(--border)" />
+                  <XAxis dataKey="week" tickFormatter={(d: string) => shortDate(d)} {...chartAxis} />
+                  <YAxis allowDecimals={false} {...chartAxis} />
+                  <Tooltip {...chartTooltip} labelFormatter={(d) => `Week of ${shortDate(String(d))}`} />
+                  <Bar dataKey="done" name={reduce ? "Kept within plan" : "Done"} stackId="w" fill={chart(0)} />
+                  <Bar dataKey="partial" name="Small version" stackId="w" fill={chart(5)} />
+                  <Bar dataKey="missed" name={reduce ? "Missed / slipped" : "Missed"} stackId="w" fill={chart(1)} radius={[6, 6, 0, 0]} />
+                </BarChart>
+              </ResponsiveContainer>
+            )}
+          </div>
+        </Card>
+
+      </div>
+
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         <Card>
           <CardHeader title="What got in the way" description="Notes from missed, slipped or small-version days - common triggers show up here." />
           <div className="p-5 pt-3">
@@ -323,6 +340,9 @@ export default function HabitDetail() {
           </div>
         </Card>
       </div>
+
+        </div>
+      </details>
 
       <LogDialog target={target} onClose={() => setTarget(null)} />
       <ConfirmDialog

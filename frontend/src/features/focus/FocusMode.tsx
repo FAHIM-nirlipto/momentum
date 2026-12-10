@@ -1127,6 +1127,8 @@ function Review({
           {timeUp ? <CheckCircle2 className="size-7" aria-hidden /> : <Waves className="size-7" aria-hidden />}
         </span>
         <h1 className="mt-4 font-display text-3xl tracking-tight">{timeUp ? "Session complete" : "Wrap up this session"}</h1>
+        {/* Reward right away (Atomic Habits ch. 15): show what was just invested before asking anything. */}
+        <p className="mt-2 font-display text-xl text-accent-strong">+{Math.max(1, Math.round((s.elapsedSeconds ?? 0) / 60))} min of focused time</p>
         <p className="mt-1 text-[15px] text-muted">{s.intention}</p>
         {timeUp && (
           <div className="mt-3 flex justify-center">
@@ -1149,7 +1151,10 @@ function Review({
                 type="button"
                 role="radio"
                 aria-checked={outcome === o.value}
-                onClick={() => setOutcome(o.value)}
+                onClick={() => {
+                  setOutcome(o.value);
+                  if (s.taskId) setMarkDone(o.value === "YES");
+                }}
                 className={cn(
                   "cursor-pointer rounded-full border px-4 py-2 text-sm font-medium transition-colors",
                   outcome === o.value ? "border-accent bg-accent text-accent-fg" : "border-border bg-surface hover:bg-surface-2",
@@ -1160,18 +1165,26 @@ function Review({
             ))}
           </div>
         </div>
-        <RatingChips label="Focus quality - your own rating" value={quality} onChange={setQuality} low="scattered" high="deeply absorbed" />
-        <RatingChips label="Energy" value={energy} onChange={setEnergy} low="drained" high="energised" />
-        <Field label="Note (optional)" htmlFor="review-note">
-          <Textarea id="review-note" value={note} maxLength={1000} onChange={(e) => setNote(e.target.value)} placeholder="What went well? What would you change next time?" />
-        </Field>
-        <ParkField id="review-park" value={park} onChange={setPark} />
+        <RatingChips label="How focused did it feel?" value={quality} onChange={setQuality} low="scattered" high="deeply absorbed" />
+        {(outcome === "PARTLY" || outcome === "NO") && <ParkField id="review-park" value={park} onChange={setPark} />}
         {s.taskId && (
           <label className="flex cursor-pointer items-center gap-3 text-sm">
             <input type="checkbox" checked={markDone} onChange={(e) => setMarkDone(e.target.checked)} className="size-4 accent-[var(--accent)]" />
             Mark “{s.taskTitle ?? "the task"}” as done
           </label>
         )}
+        <details className="rounded-2xl border border-border" open={!!(note || energy) || undefined}>
+          <summary className="cursor-pointer list-none px-4 py-3 text-sm font-medium text-muted hover:text-fg [&::-webkit-details-marker]:hidden">
+            Add more (optional) <span className="font-normal">- energy, a note{outcome === "YES" || !outcome ? ", where to pick up" : ""}</span>
+          </summary>
+          <div className="space-y-5 border-t border-border p-4">
+            <RatingChips label="Energy" value={energy} onChange={setEnergy} low="drained" high="energised" />
+            <Field label="Note" htmlFor="review-note">
+              <Textarea id="review-note" value={note} maxLength={1000} onChange={(e) => setNote(e.target.value)} placeholder="What went well? What would you change next time?" />
+            </Field>
+            {(outcome === "YES" || !outcome) && <ParkField id="review-park" value={park} onChange={setPark} />}
+          </div>
+        </details>
         <div className="flex flex-wrap gap-2">
           <Button type="submit" variant="accent" loading={complete.isPending}>
             Save & see summary

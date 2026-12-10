@@ -319,7 +319,7 @@ export default function Onboarding() {
       body = (
         <>
           <StepTitle title="What would you like to work on?" subtitle="Pick as many as you like. This only shapes your starting plan." />
-          <div className="grid gap-3 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             {AREAS.map((a) => {
               const on = areas.includes(a.value);
               return (
@@ -479,7 +479,7 @@ export default function Onboarding() {
       body = (
         <>
           <StepTitle title="Your rough routine" subtitle="Approximate is fine. It helps us place reminders and suggest focus blocks." />
-          <div className="grid gap-4 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <TimeField id="wake" label="I usually wake up" value={routine.wake} onChange={(m) => setRoutine({ ...routine, wake: m })} error={fields.wakeMinute} />
             <TimeField id="sleep" label="I usually go to sleep" value={routine.sleep} onChange={(m) => setRoutine({ ...routine, sleep: m })} error={fields.sleepMinute} />
             <TimeField id="work-start" label="Work or study starts" value={routine.workStart} onChange={(m) => setRoutine({ ...routine, workStart: m })} error={fields.workStartMinute} />

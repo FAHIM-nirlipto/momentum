@@ -127,7 +127,7 @@ export default function Dashboard() {
       </div>
 
       {advanced && (
-        <div className="grid gap-4 md:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
           <WeekFocusCard d={d} />
           <TimeTodayCard d={d} />
         </div>
@@ -157,15 +157,15 @@ export default function Dashboard() {
 function DayRhythm({ d, planned, onPlan }: { d: DashboardData; planned: boolean; onPlan: () => void }) {
   const doneTasks = d.priorities.filter((t) => t.status === "DONE").length;
   const steps = [
-    { n: 1, title: "Plan", detail: planned ? "Done" : "1 minute", done: planned, onClick: onPlan, to: undefined as string | undefined },
+    { n: 1, title: "Plan", detail: planned ? "Done" : "1 min", done: planned, onClick: onPlan, to: undefined as string | undefined },
     {
       n: 2,
       title: "Do",
-      detail: d.priorities.length ? `${doneTasks}/${d.priorities.length} key tasks` : `${minutes(d.focusDoneMinutes)} focused`,
+      detail: d.priorities.length ? `${doneTasks}/${d.priorities.length} done` : minutes(d.focusDoneMinutes),
       done: d.priorities.length > 0 && doneTasks === d.priorities.length,
       to: "/focus",
     },
-    { n: 3, title: "Close", detail: d.eveningReviewDone ? "Done" : "2 minutes", done: d.eveningReviewDone, to: "/review/daily" },
+    { n: 3, title: "Close", detail: d.eveningReviewDone ? "Done" : "2 min", done: d.eveningReviewDone, to: "/review/daily" },
   ];
   return (
     <ol className="grid grid-cols-3 gap-2" aria-label="Your day">

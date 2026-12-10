@@ -27,7 +27,7 @@ export default function BehaviorList() {
       />
 
       {q.isLoading ? (
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <Skeleton className="h-40" />
           <Skeleton className="h-40" />
         </div>
@@ -47,7 +47,7 @@ export default function BehaviorList() {
           />
         </Card>
       ) : (
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           {q.data.map((p) => (
             <Link key={p.id} to={`/behavior/${p.id}`} className="block rounded-3xl border border-border bg-surface p-5 transition-colors hover:bg-surface-2">
               <div className="flex items-start justify-between gap-3">
