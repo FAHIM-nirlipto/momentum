@@ -84,7 +84,7 @@ one-tap check-in), `e2e/screens.mjs` 24 routes desktop + 375 px + admin OK.
 - **Web push** needs VAPID keys (`VAPID_PUBLIC_KEY` / `VAPID_PRIVATE_KEY`) and the production build (service worker); in-app notifications work without it.
 - **AI quiz mode** and the AI chat path are implemented and unit-tested with a failing provider, but were not run against a real model in this session (no model was configured). The rules coach was verified end to end.
 - **Rate limiting** is in-memory and per instance; behind a reverse proxy configure forwarded headers first.
-- No CSP/HSTS headers yet; no 2FA; English UI only.
+- No 2FA; English UI only. (CSP/HSTS headers were added 2026-12-23: API in SecurityConfig, SPA in frontend/security-headers.conf.)
 - The "Powerful Focus" PDF provided is a third-party summary, so ideas attributed to it are marked second-hand in the research notes.
 
 ## Remaining work / next phase
@@ -93,5 +93,5 @@ one-tap check-in), `e2e/screens.mjs` 24 routes desktop + 375 px + admin OK.
 2. Email delivery (password reset, verification, optional weekly summary).
 3. Payments (Stripe) on top of the existing entitlement layer.
 4. Real-model evaluation of the AI coach and quiz prompts; Bangla/other UI languages.
-5. Security hardening for public deployment: CSP/HSTS, distributed rate limiting, 2FA.
-6. "User-reported improvement" metric (a short periodic self-rating) for the admin product dashboard.
+5. Security hardening for public deployment: distributed rate limiting, 2FA (CSP/HSTS done).
+6. ~~"User-reported improvement" metric~~ Done 2026-12-23: optional 1-5 self-rating on the weekly review (V8), shown on the admin dashboard only as an aggregate of 5+ people over 30 days.

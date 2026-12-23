@@ -775,7 +775,7 @@ export interface WeekNumbers {
 export interface WeeklyReview {
   weekStart: string;
   numbers: WeekNumbers;
-  review: { id: string; weekStart: string; wins: string | null; challenges: string | null; lessons: string | null; nextFocus: string | null; snapshot: WeekNumbers | null; decisions: WeeklyDecision[]; updatedAt: string } | null;
+  review: { id: string; weekStart: string; wins: string | null; challenges: string | null; lessons: string | null; nextFocus: string | null; snapshot: WeekNumbers | null; decisions: WeeklyDecision[]; selfRating: number | null; updatedAt: string } | null;
   identityEvidence: { identity: string; title: string; evidence: number }[];
   habits: { id: string; title: string; kind: HabitKind; consistency: number; recoveryRate: number | null; scheduled: number }[];
   goals: { id: string; title: string; level: GoalLevel; targetDate: string | null }[];

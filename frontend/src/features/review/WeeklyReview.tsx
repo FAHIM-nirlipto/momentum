@@ -35,6 +35,15 @@ const FIELDS = [
 
 type FormKey = (typeof FIELDS)[number]["key"];
 
+// "User-reported improvement": admins only ever see an aggregate of 5+ people.
+const RATINGS = [
+  { value: 1, label: "Much worse" },
+  { value: 2, label: "A bit worse" },
+  { value: 3, label: "About the same" },
+  { value: 4, label: "A bit better" },
+  { value: 5, label: "Much better" },
+] as const;
+
 function weekRange(monday: string) {
   return `${shortDate(monday)} - ${shortDate(addDays(monday, 6))}`;
 }
@@ -49,6 +58,7 @@ export default function WeeklyReview() {
   const list = useQuery({ queryKey: ["weekly", "list"], queryFn: () => http.get<WeeklyListItem[]>("/reviews/weekly") });
 
   const [form, setForm] = useState<Record<FormKey, string>>({ wins: "", challenges: "", lessons: "", nextFocus: "" });
+  const [rating, setRating] = useState<number | null>(null);
   const [view, setView] = useState<"live" | "saved">("live");
   const [choices, setChoices] = useState<Record<string, Choice>>({});
   const [confirmOpen, setConfirmOpen] = useState(false);
@@ -58,6 +68,7 @@ export default function WeeklyReview() {
   useEffect(() => {
     const r = q.data?.review;
     setForm({ wins: r?.wins ?? "", challenges: r?.challenges ?? "", lessons: r?.lessons ?? "", nextFocus: r?.nextFocus ?? "" });
+    setRating(r?.selfRating ?? null);
     setView(r?.snapshot ? "saved" : "live");
     const init: Record<string, Choice> = {};
     (r?.decisions ?? []).forEach((d) => {
@@ -89,6 +100,7 @@ export default function WeeklyReview() {
         lessons: form.lessons.trim() || null,
         nextFocus: form.nextFocus.trim() || null,
         decisions,
+        selfRating: rating,
       });
     },
     {
@@ -344,10 +356,29 @@ export default function WeeklyReview() {
                       </Field>
                     ))}
                   </div>
+                  <fieldset>
+                    <legend className="mb-2 text-sm font-medium">Compared with last week, how are things going? <span className="font-normal text-muted">(optional)</span></legend>
+                    <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="Self-rating compared with last week">
+                      {RATINGS.map((o) => (
+                        <button
+                          key={o.value}
+                          type="button"
+                          role="radio"
+                          aria-checked={rating === o.value}
+                          onClick={() => setRating(rating === o.value ? null : o.value)}
+                          className={cn(
+                            "rounded-full border px-3 py-1.5 text-sm transition-colors",
+                            rating === o.value ? "border-accent bg-accent text-accent-fg" : "border-border bg-surface hover:bg-surface-2",
+                          )}
+                        >
+                          {o.label}
+                        </button>
+                      ))}
+                    </div>
+                  </fieldset>
                   <div className="flex flex-wrap items-center justify-between gap-3">
                     <Note className="flex items-center gap-1.5">
-                      <Lock className="size-3.5" /> Private to you.
-                      {changes.length > 0 && (
+                      <Lock className="size-3.5" /> Private to you.                      {changes.length > 0 && (
                         <span>
                           {" "}
                           Includes {changes.length} "stop doing" choice{changes.length === 1 ? "" : "s"}.

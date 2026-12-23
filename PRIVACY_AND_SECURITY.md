@@ -149,7 +149,7 @@ in [BROWSER_EXTENSION_SETUP.md](BROWSER_EXTENSION_SETUP.md).
 | Two-factor authentication | None. | TOTP + recovery codes. |
 | Rate limiter | Single node, in memory, keyed by the remote address. Behind a reverse proxy (including the Docker nginx) all clients share the proxy's address unless forwarded headers are configured. | Shared store (e.g. Redis) and trusted-proxy handling. |
 | Account lockout | Only rate limiting; no per-account lockout. | Progressive delays per account. |
-| Content-Security-Policy / HSTS | Not configured explicitly. | Add at the reverse proxy with HTTPS. |
+| Content-Security-Policy / HSTS | API: `default-src 'none'; frame-ancestors 'none'` on `/api/**` and HSTS (1 year, subdomains) on HTTPS requests (SecurityConfig). SPA: strict page CSP (inline theme script allowed by SHA-256 only, Google Fonts), HSTS, Permissions-Policy in `frontend/security-headers.conf`; `csp.test.ts` keeps the hash in sync. | Serve over HTTPS; if fonts are self-hosted, drop the Google origins. |
 | Encryption at rest | Relies on the database/disk. | Consider column encryption for journal text. |
 | Time-based purge of notifications, expired sessions and tokens | None (removed with the account). | Housekeeping job. |
 | Payments | No provider integrated; plans are set by an admin. | See [BUSINESS_STRATEGY.md](BUSINESS_STRATEGY.md). |

@@ -15,7 +15,9 @@ import org.springframework.security.config.annotation.web.configurers.AbstractHt
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
+import org.springframework.security.web.header.writers.DelegatingRequestMatcherHeaderWriter;
 import org.springframework.security.web.header.writers.ReferrerPolicyHeaderWriter;
+import org.springframework.security.web.header.writers.StaticHeadersWriter;
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
@@ -51,7 +53,13 @@ public class SecurityConfig {
                 .headers(h -> h
                         .contentTypeOptions(Customizer.withDefaults())
                         .frameOptions(f -> f.deny())
-                        .referrerPolicy(r -> r.policy(ReferrerPolicyHeaderWriter.ReferrerPolicy.NO_REFERRER)))
+                        .referrerPolicy(r -> r.policy(ReferrerPolicyHeaderWriter.ReferrerPolicy.NO_REFERRER))
+                        // Sent only on HTTPS requests (Spring skips it on plain HTTP, e.g. local dev).
+                        .httpStrictTransportSecurity(s -> s.includeSubDomains(true).maxAgeInSeconds(31_536_000))
+                        // The API only returns JSON/files, so nothing may be loaded or framed from it. Swagger UI keeps
+                        // its own defaults; the SPA's page policy is set by the web server (frontend/nginx.conf).
+                        .addHeaderWriter(new DelegatingRequestMatcherHeaderWriter(req -> req.getRequestURI().startsWith(API + "/"),
+                                new StaticHeadersWriter("Content-Security-Policy", "default-src 'none'; frame-ancestors 'none'; base-uri 'none'"))))
                 .exceptionHandling(e -> e
                         .authenticationEntryPoint(JsonSecurityHandlers.entryPoint(mapper))
                         .accessDeniedHandler(JsonSecurityHandlers.accessDenied(mapper)))

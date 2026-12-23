@@ -36,6 +36,18 @@ class SecurityPrivacyIntegrationTest extends IntegrationTestBase {
     }
 
     @Test
+    void apiResponsesCarryLockedDownSecurityHeaders() throws Exception {
+        var plain = mvc.perform(get(API + "/system/status")).andReturn().getResponse();
+        assertThat(plain.getHeader("Content-Security-Policy")).isEqualTo("default-src 'none'; frame-ancestors 'none'; base-uri 'none'");
+        assertThat(plain.getHeader("X-Frame-Options")).isEqualTo("DENY");
+        assertThat(plain.getHeader("Strict-Transport-Security")).isNull();
+        var secure = mvc.perform(get(API + "/system/status").secure(true)).andReturn().getResponse();
+        assertThat(secure.getHeader("Strict-Transport-Security")).isEqualTo("max-age=31536000 ; includeSubDomains");
+        var unauthorized = mvc.perform(get(API + "/goals")).andReturn().getResponse();
+        assertThat(unauthorized.getHeader("Content-Security-Policy")).isNotNull();
+    }
+
+    @Test
     void invalidAndMissingTokensAreRejected() throws Exception {
         assertThat(status(doGet(API + "/dashboard", null))).isEqualTo(401);
         assertThat(status(mvc.perform(get(API + "/goals").header("Authorization", "Bearer not.a.jwt")).andReturn())).isEqualTo(401);

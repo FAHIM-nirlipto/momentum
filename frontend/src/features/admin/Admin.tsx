@@ -40,6 +40,7 @@ interface AdminDashboard {
   milestonesDone30d: number;
   learningSessions7d: number;
   weeklyReviews30d: number;
+  userReportedImprovement: { raters30d: number; average: number | null; feelingBetterPct: number | null; minRaters: number };
   plans: { plan: string; users: number }[];
   signups: { date: string; count: number }[];
   tracks: number;
@@ -164,6 +165,7 @@ function Overview() {
         <StatTile label="Habit logs (7d)" value={d.habitLogs7d} />
         <StatTile label="Learning sessions (7d)" value={d.learningSessions7d} />
         <StatTile label="Milestones done (30d)" value={d.milestonesDone30d} hint={`${d.weeklyReviews30d} weekly reviews (30d)`} />
+        <StatTile label="Self-rated better (30d)" value={pct(d.userReportedImprovement.feelingBetterPct)} hint={d.userReportedImprovement.average == null ? `Shown from ${d.userReportedImprovement.minRaters} raters (${d.userReportedImprovement.raters30d} so far)` : `Average ${d.userReportedImprovement.average}/5 from ${d.userReportedImprovement.raters30d} people`} />
       </div>
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1.4fr_1fr]">

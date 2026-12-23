@@ -35,7 +35,8 @@ public final class ReflectionDtos {
 
     public record WeeklyReviewRequest(@Size(max = 2000) String wins, @Size(max = 2000) String challenges,
                                       @Size(max = 2000) String lessons, @Size(max = 2000) String nextFocus,
-                                      @Size(max = 30) List<@Valid Decision> decisions) {
+                                      @Size(max = 30) List<@Valid Decision> decisions,
+                                      @Min(1) @Max(5) Integer selfRating) {
     }
 
     /** "Stop doing" step: keep, shrink (resize it), pause or drop a habit / goal. PAUSE and DROP are applied right away. */

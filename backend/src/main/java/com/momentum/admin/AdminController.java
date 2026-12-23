@@ -54,6 +54,8 @@ public class AdminController {
     public record PlanRequest(@NotBlank @Pattern(regexp = "FREE|PREMIUM|PRO|TEAM") String plan) {
     }
 
+    static final int MIN_RATERS = 5;
+
     /** Product health metrics that measure real progress, not time in app. */
     @GetMapping("/dashboard")
     @Transactional(readOnly = true)
@@ -81,6 +83,21 @@ public class AdminController {
         out.put("milestonesDone30d", Db.count(jdbc, "SELECT count(*) FROM goal_milestones WHERE done_at > now() - interval '30 days'"));
         out.put("learningSessions7d", Db.count(jdbc, "SELECT count(*) FROM learning_sessions WHERE created_at > now() - interval '7 days'"));
         out.put("weeklyReviews30d", Db.count(jdbc, "SELECT count(*) FROM weekly_reviews WHERE created_at > now() - interval '30 days'"));
+        // User-reported improvement: weekly self-rating 1-5 (3 = same as last week). Hidden below MIN_RATERS people
+        // so a single user's answers can never be read off the dashboard.
+        Map<String, Object> r = Db.one(jdbc, """
+                SELECT count(DISTINCT user_id) AS raters, count(*) AS ratings, avg(self_rating) AS avg,
+                  count(*) FILTER (WHERE self_rating >= 4) AS better FROM weekly_reviews
+                WHERE self_rating IS NOT NULL AND updated_at > ?""", clock.instant().minus(java.time.Duration.ofDays(30))).orElseThrow();
+        long raters = Db.longVal(r.get("raters"));
+        long ratings = Db.longVal(r.get("ratings"));
+        boolean shown = raters >= MIN_RATERS;
+        Map<String, Object> improvement = new LinkedHashMap<>();
+        improvement.put("raters30d", raters);
+        improvement.put("average", shown ? Math.round(((Number) r.get("avg")).doubleValue() * 10) / 10.0 : null);
+        improvement.put("feelingBetterPct", shown ? Math.round(Db.longVal(r.get("better")) * 100.0 / ratings) : null);
+        improvement.put("minRaters", MIN_RATERS);
+        out.put("userReportedImprovement", improvement);
         out.put("plans", Db.list(jdbc, "SELECT coalesce(s.plan, 'FREE') AS plan, count(*) AS users FROM users u LEFT JOIN subscriptions s ON s.user_id = u.id GROUP BY 1 ORDER BY 1"));
         out.put("signups", Db.list(jdbc, """
                 SELECT d::date AS date, count(u.id) AS count FROM generate_series(current_date - 29, current_date, interval '1 day') d

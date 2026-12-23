@@ -4,3 +4,5 @@
 *.ps1 text eol=crlf
 *.png binary
 *.dump binary
+# the CSP in frontend/security-headers.conf pins a hash of index.html's inline script
+frontend/index.html text eol=lf

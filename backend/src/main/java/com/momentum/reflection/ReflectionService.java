@@ -211,7 +211,7 @@ public class ReflectionService {
         out.put("numbers", weekNumbers(userId, weekStart));
         out.put("review", Db.one(jdbc, """
                 SELECT id, week_start AS "weekStart", wins, challenges, lessons, next_focus AS "nextFocus", snapshot, decisions,
-                       updated_at AS "updatedAt"
+                       self_rating AS "selfRating", updated_at AS "updatedAt"
                 FROM weekly_reviews WHERE user_id = ? AND week_start = ?""", userId, weekStart).map(r -> {
             try {
                 r.put("snapshot", mapper.readValue((String) r.get("snapshot"), Map.class));
@@ -264,12 +264,13 @@ public class ReflectionService {
             }
         }
         Db.update(jdbc, """
-                INSERT INTO weekly_reviews (id, user_id, week_start, wins, challenges, lessons, next_focus, snapshot, decisions, created_at, updated_at)
-                VALUES (?,?,?,?,?,?,?,?::jsonb,?::jsonb,?,?) ON CONFLICT (user_id, week_start) DO UPDATE SET wins = EXCLUDED.wins,
+                INSERT INTO weekly_reviews (id, user_id, week_start, wins, challenges, lessons, next_focus, snapshot, decisions, self_rating,
+                  created_at, updated_at)
+                VALUES (?,?,?,?,?,?,?,?::jsonb,?::jsonb,?,?,?) ON CONFLICT (user_id, week_start) DO UPDATE SET wins = EXCLUDED.wins,
                     challenges = EXCLUDED.challenges, lessons = EXCLUDED.lessons, next_focus = EXCLUDED.next_focus, snapshot = EXCLUDED.snapshot,
-                    decisions = EXCLUDED.decisions, updated_at = EXCLUDED.updated_at""",
+                    decisions = EXCLUDED.decisions, self_rating = EXCLUDED.self_rating, updated_at = EXCLUDED.updated_at""",
                 Ids.newId(), userId, weekStart, Db.blankToNull(r.wins()), Db.blankToNull(r.challenges()), Db.blankToNull(r.lessons()),
-                Db.blankToNull(r.nextFocus()), snapshot, decisions, now, now);
+                Db.blankToNull(r.nextFocus()), snapshot, decisions, r.selfRating(), now, now);
         xp.award(userId, XpService.Kind.WEEKLY_REVIEW, weekStart.toString(), 20, settings.today(userId));
         return weekly(userId, weekStart);
     }
