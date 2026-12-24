@@ -1,13 +1,13 @@
 # Implementation status
 
-_Last updated: 2026-12-03 (first complete local release)_
+_Last updated: 2026-12-23 (garden & resilience pass)_
 
 ## Verified
 
 | Check | Result |
 |---|---|
-| Backend tests (`mvn test`, JUnit 5 + MockMvc + embedded PostgreSQL) | **76 / 76 pass** (13 classes: focus timing, habits, goals/planning, time, academy/coach, evidence features, security/privacy, auth) |
-| Frontend unit tests (`vitest`) | **8 / 8 pass** |
+| Backend tests (`mvn test`, JUnit 5 + MockMvc + embedded PostgreSQL) | **78 / 78 pass** (14 classes: focus timing, habits, goals/planning, time, academy/coach, evidence features, security/privacy, auth, self-rating) |
+| Frontend unit tests (`vitest`) | **10 / 10 pass** |
 | Type-check + production build (`tsc -b && vite build`) | clean |
 | Browser: every screen (`e2e/screens.mjs`) | 24 routes on desktop, key routes at 375 px, admin: no page errors, no failed API calls, no horizontal overflow |
 | Browser: user journeys (`e2e/journeys.mjs`) | new account -> register -> onboarding -> goal -> focus session + distraction capture + review -> habit -> coach chat -> weekly review: **all pass** |
@@ -73,6 +73,19 @@ summary for **simplicity and friction**, not features:
 
 Verified: `tsc` + `vite build` clean, vitest 8/8, `e2e/journeys.mjs` all pass (journey now also covers quick habit +
 one-tap check-in), `e2e/screens.mjs` 24 routes desktop + 375 px + admin OK.
+
+## Garden & resilience pass (2026-12-23)
+
+Fourth pass, after a visual review of every screen with fresh screenshots:
+
+| Change | Why |
+|---|---|
+| **Growth Garden redesign** (`features/growth/Growth.tsx` + garden keyframes in `index.css`): each plant now has a deterministic per-plant look (stem lean, 3 pot shapes, petal colour, sway phase - FNV hash of type+id), six visually distinct stages (seed with first crack -> cotyledon sprout -> small plant -> leafy with back-layer depth -> bud -> six-petal flower with a side bud), a slow breeze sway, dew drops + halo when watered, stage progress dots on each card, staggered card entrance. All colours stay design tokens, so dark mode works; `prefers-reduced-motion` disables all of it via the existing global rule. | The garden is the emotional centre of the app and every plant looked identical. |
+| **Screen error boundary** (`components/ScreenErrorBoundary.tsx`, wrapped around the AppShell `<Outlet/>`): a render crash in one screen shows a retryable error card instead of blanking the app; remounts on navigation. | A crash in one lazy screen used to white-screen everything inside the shell. |
+| **Admin fix**: `/admin` crashed (`feelingBetterPct` of undefined) because the running jar predated the V8 self-rating commit; rebuilt the jar, and the frontend now treats `userReportedImprovement` as optional so a version-skewed backend degrades to a hidden tile instead of a crash. | Found by the screens sweep. |
+
+Verified: backend 78/78, vitest 10/10, `tsc` + `vite build` clean, `e2e/screens.mjs` 24 routes desktop + 375 px + admin OK,
+`e2e/journeys.mjs` all 6 pass. Garden checked by screenshot in light and dark at all six stages (API response mocked to cover them).
 
 ## Known limitations (honest)
 

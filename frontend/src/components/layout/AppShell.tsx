@@ -14,6 +14,7 @@ import { Logo } from "./Shared";
 import { useNow } from "@/lib/hooks";
 import { AREAS, activeItem } from "./nav";
 import { QuickCapture } from "./QuickCapture";
+import { ScreenErrorBoundary } from "@/components/ScreenErrorBoundary";
 
 /** Desktop sidebar: five areas; the open area shows its tools underneath, the others stay quiet. */
 function SideNav() {
@@ -230,7 +231,9 @@ export function AppShell() {
         </header>
         <main id="main" className="mx-auto w-full max-w-5xl flex-1 px-4 pb-24 pt-5 lg:pb-10">
           <AreaTabs />
-          <Outlet />
+          <ScreenErrorBoundary>
+            <Outlet />
+          </ScreenErrorBoundary>
         </main>
       </div>
       <nav className="pb-safe fixed inset-x-0 bottom-0 z-30 flex border-t bg-surface lg:hidden" aria-label="Main">

@@ -139,6 +139,27 @@ body {
   to { opacity: 1; }
 }
 
+/* Growth garden: a slow breeze, dew after watering, and a soft entrance for each plant. */
+@keyframes plant-sway {
+  from { transform: rotate(-1.4deg); }
+  to { transform: rotate(1.7deg); }
+}
+.plant-sway {
+  transform-box: view-box;
+  transform-origin: 50% 73%;
+  animation: plant-sway 5.5s ease-in-out infinite alternate;
+}
+@keyframes dew-pulse {
+  0%, 100% { opacity: 0.2; }
+  50% { opacity: 0.9; }
+}
+.dew { animation: dew-pulse 3.4s ease-in-out infinite; }
+@keyframes plant-pop {
+  from { opacity: 0; transform: translateY(8px) scale(0.96); }
+  to { opacity: 1; transform: none; }
+}
+.plant-pop { animation: plant-pop 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+
 /* Small, safe Markdown rendering (coach replies). */
 .prose-tq h1, .prose-tq h2, .prose-tq h3 { font-family: var(--font-display); font-weight: 600; margin: 1em 0 0.35em; }
 .prose-tq h1 { font-size: 1.4rem; }

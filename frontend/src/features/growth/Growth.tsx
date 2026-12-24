@@ -55,8 +55,31 @@ type Plant = GrowthData["garden"][number];
 
 // ---------------------------------------------------------------- the plant drawing
 
+/** Deterministic per-plant look (lean, pot shape, petal colour, sway phase) so the garden feels grown, not stamped. */
+interface Variety {
+  lean: number; // -3..3, bends the stem
+  pot: 0 | 1 | 2;
+  petal: string;
+  flip: boolean;
+  sway: string; // negative animation-delay desynchronises the sway
+}
+
+const PETALS = ["var(--chart-2)", "var(--chart-5)", "var(--chart-3)", "var(--chart-4)"];
+
+function varietyOf(key: string): Variety {
+  let h = 2166136261;
+  for (let i = 0; i < key.length; i++) h = Math.imul(h ^ key.charCodeAt(i), 16777619) >>> 0;
+  return {
+    lean: (h % 7) - 3,
+    pot: ((h >>> 3) % 3) as 0 | 1 | 2,
+    petal: PETALS[(h >>> 5) % PETALS.length],
+    flip: ((h >>> 7) & 1) === 1,
+    sway: `${-((h >>> 8) % 50) / 10}s`,
+  };
+}
+
 /** One leaf, drawn as a rotated ellipse attached to the stem at (x, y). */
-function LeafShape({ x, y, side, size, tone }: { x: number; y: number; side: -1 | 1; size: number; tone: 0 | 1 }) {
+function LeafShape({ x, y, side, size, tone, back }: { x: number; y: number; side: -1 | 1; size: number; tone: 0 | 1; back?: boolean }) {
   const cx = x + side * size * 0.9;
   return (
     <ellipse
@@ -66,79 +89,133 @@ function LeafShape({ x, y, side, size, tone }: { x: number; y: number; side: -1 
       ry={size * 0.42}
       transform={`rotate(${side * -28} ${cx} ${y - size * 0.25})`}
       fill={tone === 0 ? "var(--success)" : "var(--chart-6)"}
+      opacity={back ? 0.5 : 1}
     />
   );
 }
 
-/** Hand-drawn plant: stage 0 (seed) .. 5 (flowering). Colours from tokens so dark mode works. */
-function PlantSvg({ stage, watered, title }: { stage: number; watered?: boolean; title: string }) {
+/** Three pot shapes; colours from tokens so dark mode works. */
+function Pot({ v, y }: { v: 0 | 1 | 2; y: number }) {
+  const fill = ["var(--spark-soft)", "var(--surface-2)", "var(--accent-soft)"][v];
+  const stroke = "var(--border)";
+  return (
+    <g>
+      {v === 0 && <path d={`M31 ${y + 4} L69 ${y + 4} L63 115 L37 115 Z`} fill={fill} stroke={stroke} strokeWidth="1.5" strokeLinejoin="round" />}
+      {v === 1 && <path d={`M29 ${y + 4} L71 ${y + 4} Q69 115 50 115 Q31 115 29 ${y + 4} Z`} fill={fill} stroke={stroke} strokeWidth="1.5" />}
+      {v === 2 && <rect x="33" y={y + 3} width="34" height="23" rx="4" fill={fill} stroke={stroke} strokeWidth="1.5" />}
+      <rect x={v === 2 ? 29 : 26} y={y - 2} width={v === 2 ? 42 : 48} height="7.5" rx="3.5" fill={fill} stroke={stroke} strokeWidth="1.5" />
+      <ellipse cx="50" cy={y - 1} rx={v === 2 ? 15 : 17} ry="2.6" fill="var(--warning)" opacity="0.5" />
+    </g>
+  );
+}
+
+/** Hand-drawn plant: stage 0 (seed) .. 5 (flowering), with gentle sway and per-plant variety. */
+function PlantSvg({ stage, watered, title, variety }: { stage: number; watered?: boolean; title: string; variety: Variety }) {
   const s = Math.max(0, Math.min(5, Math.round(stage)));
   const gid = `glow-${useId().replace(/:/g, "")}`;
-  const soilY = 92;
-  const heights = [0, 14, 26, 38, 48, 54];
-  const top = soilY - heights[s];
+  const groundY = 88;
+  const heights = [0, 18, 32, 46, 56, 64];
+  const top = groundY - heights[s];
+  const lean = variety.lean;
+  const tipX = 50 + lean;
+  const first: -1 | 1 = variety.flip ? 1 : -1;
   // leaf pairs per stage: [yOffsetFromSoil, size]
   const leaves: [number, number][] =
-    s === 1 ? [[11, 5]] : s === 2 ? [[10, 7], [20, 6]] : s === 3 ? [[10, 9], [21, 8], [31, 6.5]] : s >= 4 ? [[10, 10], [22, 9], [33, 7.5], [42, 6]] : [];
+    s === 2 ? [[10, 8], [20, 7]]
+      : s === 3 ? [[9, 10], [20, 9], [31, 7.5]]
+        : s === 4 ? [[9, 10.5], [21, 9.5], [33, 8], [43, 6.5]]
+          : s === 5 ? [[9, 11], [21, 10], [34, 8.5], [45, 7]]
+            : [];
 
   return (
     <svg viewBox="0 0 100 120" role="img" aria-label={`${title}: ${STAGES[s].toLowerCase()}${watered ? ", watered today" : ""}`} className="h-full w-full">
       <defs>
         <radialGradient id={gid} cx="50%" cy="55%" r="50%">
-          <stop offset="0%" stopColor="var(--info)" stopOpacity="0.35" />
+          <stop offset="0%" stopColor="var(--info)" stopOpacity="0.3" />
           <stop offset="100%" stopColor="var(--info)" stopOpacity="0" />
         </radialGradient>
       </defs>
-      {watered && <circle cx="50" cy="62" r="48" fill={`url(#${gid})`} />}
+      {watered && <circle cx="50" cy="58" r="50" fill={`url(#${gid})`} />}
 
-      {/* stem + leaves */}
-      {s >= 1 && (
+      <Pot v={variety.pot} y={groundY} />
+
+      {/* seed: planted, with the first crack showing */}
+      {s === 0 && (
         <g>
+          <ellipse cx="50" cy={groundY - 4} rx="4.2" ry="3" fill="var(--warning)" />
+          <path d={`M50 ${groundY - 7} Q49 ${groundY - 10} 51.5 ${groundY - 12}`} stroke="var(--success)" strokeWidth="1.6" fill="none" strokeLinecap="round" />
+        </g>
+      )}
+
+      {s >= 1 && (
+        <g className="plant-sway" style={{ animationDelay: variety.sway }}>
+          {/* stem */}
           <path
-            d={`M50 ${soilY} C ${s >= 3 ? 47 : 49} ${soilY - heights[s] * 0.4}, ${s >= 3 ? 53 : 51} ${soilY - heights[s] * 0.7}, 50 ${top}`}
+            d={`M50 ${groundY} C ${50 - lean * 2.2} ${groundY - heights[s] * 0.38}, ${50 + lean * 2.2} ${groundY - heights[s] * 0.72}, ${tipX} ${top}`}
             stroke="var(--success)"
-            strokeWidth={s >= 3 ? 2.6 : 2}
+            strokeWidth={s >= 3 ? 2.8 : 2.1}
             fill="none"
             strokeLinecap="round"
           />
-          {leaves.map(([dy, size], i) => (
-            <g key={i}>
-              <LeafShape x={50} y={soilY - dy} side={i % 2 === 0 ? -1 : 1} size={size} tone={(i % 2) as 0 | 1} />
-              {s >= 2 && <LeafShape x={50} y={soilY - dy - 3} side={i % 2 === 0 ? 1 : -1} size={size * 0.8} tone={((i + 1) % 2) as 0 | 1} />}
-            </g>
-          ))}
+          {/* depth: a quieter back layer from stage 3 */}
+          {s >= 3 && (
+            <>
+              <LeafShape x={50} y={groundY - 15} side={first} size={8} tone={1} back />
+              <LeafShape x={50} y={groundY - 26} side={(-first) as -1 | 1} size={7} tone={0} back />
+            </>
+          )}
+          {leaves.map(([dy, size], i) => {
+            const side = (i % 2 === 0 ? first : -first) as -1 | 1;
+            return (
+              <g key={i}>
+                <LeafShape x={50} y={groundY - dy} side={side} size={size} tone={(i % 2) as 0 | 1} />
+                {s >= 3 && <LeafShape x={50} y={groundY - dy - 3} side={(-side) as -1 | 1} size={size * 0.8} tone={((i + 1) % 2) as 0 | 1} />}
+              </g>
+            );
+          })}
+          {/* sprout: two cotyledons */}
           {s === 1 && (
             <>
-              <LeafShape x={50} y={top + 2} side={-1} size={4.5} tone={0} />
-              <LeafShape x={50} y={top + 2} side={1} size={4.5} tone={1} />
+              <LeafShape x={tipX} y={top + 3} side={-1} size={6} tone={0} />
+              <LeafShape x={tipX} y={top + 3} side={1} size={6} tone={1} />
+              <circle cx={tipX} cy={top - 1} r="1.6" fill="var(--success)" />
+            </>
+          )}
+          {/* young tip leaves */}
+          {s === 2 && (
+            <>
+              <LeafShape x={tipX} y={top + 4} side={-1} size={4.5} tone={1} />
+              <LeafShape x={tipX} y={top + 4} side={1} size={4.5} tone={0} />
+            </>
+          )}
+          {s === 3 && <LeafShape x={tipX} y={top + 2} side={first} size={5} tone={0} />}
+          {/* bud */}
+          {s === 4 && (
+            <g>
+              <ellipse cx={tipX} cy={top - 4} rx="4.5" ry="6.5" fill="var(--spark-soft)" stroke="var(--spark)" strokeWidth="1.5" />
+              <path d={`M${tipX - 4} ${top - 1} Q${tipX} ${top + 3} ${tipX + 4} ${top - 1}`} fill="var(--success)" />
+            </g>
+          )}
+          {/* flower, plus a side bud still to open */}
+          {s === 5 && (
+            <g>
+              {[0, 60, 120, 180, 240, 300].map((a) => (
+                <ellipse key={a} cx={tipX} cy={top - 9} rx="4.4" ry="8" fill={variety.petal} opacity="0.92" transform={`rotate(${a} ${tipX} ${top - 2})`} />
+              ))}
+              <circle cx={tipX} cy={top - 2} r="3.8" fill="var(--warning)" />
+              <path d={`M${tipX} ${top + 16} Q${tipX - first * 10} ${top + 11} ${tipX - first * 12} ${top + 4}`} stroke="var(--success)" strokeWidth="1.8" fill="none" strokeLinecap="round" />
+              <ellipse cx={tipX - first * 12} cy={top + 2} rx="3" ry="4.4" fill="var(--spark-soft)" stroke="var(--spark)" strokeWidth="1.2" />
+            </g>
+          )}
+          {/* dew on the leaves after watering */}
+          {watered && s >= 2 && (
+            <>
+              <circle className="dew" cx={50 - first * 9} cy={groundY - 22} r="1.6" fill="var(--info)" />
+              <circle className="dew" cx={50 + first * 7} cy={groundY - 12} r="1.3" fill="var(--info)" style={{ animationDelay: "1.1s" }} />
             </>
           )}
         </g>
       )}
-
-      {/* bud */}
-      {s === 4 && (
-        <g>
-          <ellipse cx="50" cy={top - 4} rx="4.5" ry="6.5" fill="var(--spark-soft)" stroke="var(--spark)" strokeWidth="1.5" />
-          <path d={`M46 ${top - 1} Q50 ${top + 3} 54 ${top - 1}`} fill="var(--success)" />
-        </g>
-      )}
-
-      {/* flower */}
-      {s === 5 && (
-        <g>
-          {[0, 72, 144, 216, 288].map((a) => (
-            <ellipse key={a} cx="50" cy={top - 9} rx="4.2" ry="7.5" fill="var(--spark)" opacity="0.9" transform={`rotate(${a} 50 ${top - 2})`} />
-          ))}
-          <circle cx="50" cy={top - 2} r="3.6" fill="var(--warning)" />
-        </g>
-      )}
-
-      {/* soil + pot */}
-      <ellipse cx="50" cy={soilY} rx="22" ry="3.5" fill="var(--warning)" opacity="0.45" />
-      {s === 0 && <ellipse cx="50" cy={soilY - 2.5} rx="4" ry="2.8" fill="var(--warning)" />}
-      <path d={`M28 ${soilY} L72 ${soilY} L66 116 L34 116 Z`} fill="var(--surface-2)" stroke="var(--border)" strokeWidth="1.5" strokeLinejoin="round" />
-      <rect x="25" y={soilY - 1} width="50" height="7" rx="3" fill="var(--surface-2)" stroke="var(--border)" strokeWidth="1.5" />
     </svg>
   );
 }
@@ -213,20 +290,21 @@ function GrowthView({ g }: { g: GrowthData }) {
             />
           ) : (
             <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
-              {g.garden.map((p) => (
+              {g.garden.map((p, i) => (
                 <li key={p.type + p.id}>
-                  <PlantCard p={p} />
+                  <PlantCard p={p} index={i} />
                 </li>
               ))}
             </ul>
           )}
-          <div className="mt-4 flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted">
+          <div className="mt-4 flex flex-wrap items-center gap-x-1.5 gap-y-1 text-xs text-muted">
             {STAGES.map((s, i) => (
-              <span key={s}>
-                {i} {s}
+              <span key={s} className="flex items-center gap-1.5">
+                {i > 0 && <span aria-hidden>&rarr;</span>}
+                <span>{s}</span>
               </span>
             ))}
-            <span className="flex items-center gap-1">
+            <span className="ml-3 flex items-center gap-1">
               <Droplets className="size-3.5 text-info" /> watered today
             </span>
           </div>
@@ -326,22 +404,30 @@ function GrowthView({ g }: { g: GrowthData }) {
   );
 }
 
-function PlantCard({ p }: { p: Plant }) {
+function PlantCard({ p, index }: { p: Plant; index: number }) {
   const to = p.type === "HABIT" ? `/habits/${p.id}` : `/academy/paths/${p.id}`;
+  const stage = Math.max(0, Math.min(5, p.stage));
+  const variety = varietyOf(p.type + p.id);
   return (
     <Link
       to={to}
       className={cn(
-        "flex h-full flex-col items-center rounded-2xl border border-border bg-surface p-3 text-center transition-colors hover:bg-surface-2",
+        "plant-pop group flex h-full flex-col items-center rounded-2xl border border-border bg-gradient-to-b from-surface to-surface-2/60 p-3 text-center transition-all hover:-translate-y-0.5 hover:shadow-md",
         p.watered && "border-info/40",
       )}
+      style={{ animationDelay: `${Math.min(index, 14) * 50}ms` }}
     >
-      <div className="h-28 w-24">
-        <PlantSvg stage={p.stage} watered={p.watered} title={p.title} />
+      <div className="h-32 w-28 transition-transform duration-300 group-hover:scale-105">
+        <PlantSvg stage={stage} watered={p.watered} title={p.title} variety={variety} />
       </div>
-      <p className="mt-1 line-clamp-2 text-sm font-medium">{p.title}</p>
+      <span className="mb-1 mt-0.5 flex gap-1" aria-hidden>
+        {STAGES.map((_, i) => (
+          <span key={i} className={cn("size-1.5 rounded-full", i <= stage ? "bg-success" : "bg-border")} />
+        ))}
+      </span>
+      <p className="line-clamp-2 text-sm font-medium">{p.title}</p>
       <p className="text-xs text-muted">
-        {p.type === "HABIT" ? "Habit" : "Skill"} · {STAGES[Math.max(0, Math.min(5, p.stage))]}
+        {p.type === "HABIT" ? "Habit" : "Skill"} · {STAGES[stage]}
       </p>
       <p className="mt-0.5 text-xs text-muted tabular">
         {p.type === "HABIT"
